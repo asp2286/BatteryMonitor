@@ -1,5 +1,6 @@
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using BatteryMonitor.Core;
 
 namespace BatteryMonitor.App;
 
@@ -13,8 +14,8 @@ internal static class BatteryColors
     public static IImmutableSolidColorBrush For(int? percent) => percent switch
     {
         null => Unknown,
-        <= 20 => Low,
-        <= 40 => Medium,
+        < LowBatteryAlerts.LowBelow => Low,
+        < 40 => Medium,
         _ => Good,
     };
 }

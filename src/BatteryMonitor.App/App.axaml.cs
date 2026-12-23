@@ -14,6 +14,7 @@ public partial class App : Application
 
     // Everything below is used on the UI thread only.
     private readonly AirPodsTracker _tracker = new();
+    private readonly LowBatteryAlerts _alerts = new();
     private readonly AirPodsAdvertisementSource _source = new();
     private readonly TrayIcon _tray = new();
     private MainWindow? _window;
@@ -29,18 +30,31 @@ public partial class App : Application
 
             var show = new NativeMenuItem("Show");
             show.Click += (_, _) => ShowWindow();
+            var autostart = new NativeMenuItem("Start with Windows")
+            {
+                ToggleType = MenuItemToggleType.CheckBox,
+                IsChecked = Autostart.IsEnabled,
+            };
+            autostart.Click += (_, _) =>
+            {
+                Autostart.SetEnabled(!Autostart.IsEnabled);
+                autostart.IsChecked = Autostart.IsEnabled;
+            };
             var exit = new NativeMenuItem("Exit");
             exit.Click += (_, _) => desktop.Shutdown();
 
             _tray.Icon = TrayIconRenderer.Render(null);
-            _tray.Menu = [show, new NativeMenuItemSeparator(), exit];
+            _tray.Menu = [show, autostart, new NativeMenuItemSeparator(), exit];
             _tray.Clicked += (_, _) => ToggleWindow();
             TrayIcon.SetIcons(this, [_tray]);
 
             _source.Received += advertisement => Dispatcher.UIThread.Post(() =>
             {
                 if (_tracker.Process(advertisement))
+                {
+                    WarnAboutLowBatteries();
                     Refresh();
+                }
             });
             desktop.Exit += (_, _) =>
             {
@@ -78,6 +92,17 @@ public partial class App : Application
     {
         _tracker.SetPaired(await PairedAirPodsReader.ReadAsync());
         Refresh();
+    }
+
+    private void WarnAboutLowBatteries()
+    {
+        var now = DateTimeOffset.Now;
+        foreach (var device in _tracker.Devices)
+        {
+            var low = _alerts.Update(device);
+            if (low.Count > 0)
+                Notifications.Show($"{device.Name}: low battery", DeviceRow.Describe(low.Select(p => new BatteryPart(p.Label, p.Level, now))));
+        }
     }
 
     private void Refresh()

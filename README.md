@@ -8,6 +8,8 @@ A small open-source Windows tray app that shows the battery level of your wirele
 
 - AirPods battery levels, left, right and case, read from the Bluetooth LE packets they broadcast. No connection or driver is needed
 - Tray icon showing the lowest level, and a compact window listing your paired AirPods
+- Notification when a level drops below 20%, once per discharge
+- Optional start with Windows, switched on in the tray menu
 
 AirPods broadcast levels rounded down to 10%, so 89% is shown as "80%+". Levels update only while the AirPods are broadcasting, for example when the case is opened nearby. AirPods Max are not supported.
 
@@ -17,8 +19,6 @@ The packets do not say who owns the AirPods. They are matched to your paired Air
 
 - Bluetooth LE devices that implement the standard Battery Service
 - Bluetooth headsets whose battery level Windows already reports
-- Low battery notification
-- Start with Windows
 
 ## Later
 

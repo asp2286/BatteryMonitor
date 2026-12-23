@@ -9,14 +9,16 @@ public sealed class DeviceRow
     public DeviceRow(AirPodsStatus status, DateTimeOffset now)
     {
         Name = status.Name;
-        Parts = [new("Left", status.Left, now), new("Right", status.Right, now), new("Case", status.Case, now)];
+        Parts = [.. status.Parts.Select(p => new BatteryPart(p.Label, p.Level, now))];
     }
 
     public string Name { get; }
 
     public IReadOnlyList<BatteryPart> Parts { get; }
 
-    public string Summary => $"{Name}: {string.Join(", ", Parts.Select(p => $"{p.Label} {p.Text}"))}";
+    public string Summary => $"{Name}: {Describe(Parts)}";
+
+    public static string Describe(IEnumerable<BatteryPart> parts) => string.Join(", ", parts.Select(p => $"{p.Label} {p.Text}"));
 }
 
 public sealed class BatteryPart(string label, BatteryLevel? level, DateTimeOffset now)

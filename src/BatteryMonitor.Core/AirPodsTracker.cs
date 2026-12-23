@@ -11,9 +11,11 @@ public sealed record BatteryLevel(int Percent, bool IsCharging, DateTimeOffset S
     public bool IsFresh(DateTimeOffset now) => now - SeenAt < FreshFor;
 }
 
+public readonly record struct DevicePart(string Label, BatteryLevel? Level);
+
 public sealed record AirPodsStatus(string Name, BatteryLevel? Left, BatteryLevel? Right, BatteryLevel? Case)
 {
-    public IEnumerable<BatteryLevel> Levels => new[] { Left, Right, Case }.OfType<BatteryLevel>();
+    public IReadOnlyList<DevicePart> Parts => [new("Left", Left), new("Right", Right), new("Case", Case)];
 }
 
 /// <summary>Keeps the last known battery levels of the AirPods paired with this computer.</summary>
@@ -79,9 +81,9 @@ public sealed class AirPodsTracker
     /// <summary>The lowest level that is still fresh, or null when there is none.</summary>
     public int? GetLowestPercent(DateTimeOffset now) =>
         _entries.Values
-            .SelectMany(e => e.Status.Levels)
-            .Where(level => level.IsFresh(now))
-            .Min(level => (int?)level.Percent);
+            .SelectMany(e => e.Status.Parts)
+            .Where(part => part.Level?.IsFresh(now) == true)
+            .Min(part => part.Level?.Percent);
 
     private static BatteryLevel? Merge(BatteryLevel? last, BatteryReading? reading, DateTimeOffset timestamp) =>
         reading is { } r ? new BatteryLevel(r.Percent, r.IsCharging, timestamp) : last;
