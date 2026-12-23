@@ -7,6 +7,9 @@ namespace BatteryMonitor.Windows;
 /// <summary>Starts the app when the current user signs in to Windows.</summary>
 public static class Autostart
 {
+    /// <summary>Command-line argument that tells a start by Windows from a start by the user. AppxManifest.xml passes it too.</summary>
+    public const string Argument = "--autostart";
+
     private const string ValueName = "BatteryMonitor";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
@@ -16,7 +19,7 @@ public static class Autostart
     // Must match the startup task in packaging/msix/AppxManifest.xml.
     private const string TaskId = "BatteryMonitor";
 
-    private static string Command => $"\"{Environment.ProcessPath}\"";
+    private static string QuotedPath => $"\"{Environment.ProcessPath}\"";
 
     public static async Task<bool> IsEnabledAsync() => PackageIdentity.Exists
         ? (await StartupTask.GetAsync(TaskId)).State is StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy
@@ -43,14 +46,15 @@ public static class Autostart
         using var run = Registry.CurrentUser.OpenSubKey(RunKey);
         using var approved = Registry.CurrentUser.OpenSubKey(ApprovedKey);
         bool isTurnedOff = approved?.GetValue(ValueName) is byte[] and [var state, ..] && state % 2 == 1;
-        return !isTurnedOff && string.Equals(run?.GetValue(ValueName) as string, Command, StringComparison.OrdinalIgnoreCase);
+        // Version 0.1.0 stored the path without the argument.
+        return !isTurnedOff && run?.GetValue(ValueName) is string command && command.StartsWith(QuotedPath, StringComparison.OrdinalIgnoreCase);
     }
 
     private static void SetRunKey(bool enabled)
     {
         using var run = Registry.CurrentUser.CreateSubKey(RunKey);
         if (enabled)
-            run.SetValue(ValueName, Command);
+            run.SetValue(ValueName, $"{QuotedPath} {Argument}");
         else
             run.DeleteValue(ValueName, throwOnMissingValue: false);
 

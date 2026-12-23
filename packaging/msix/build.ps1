@@ -26,7 +26,8 @@ $env:PATH = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer;$env:PAT
 dotnet publish "$root/src/BatteryMonitor.App" -c Release -r win-x64 "-p:Version=$Version" -o "$output/publish" --nologo
 Assert-Ok 'Publish'
 
-if (Test-Path $layout) { Remove-Item $layout -Recurse }
+# -Force: registering the layout leaves a hidden folder in it.
+if (Test-Path $layout) { Remove-Item $layout -Recurse -Force }
 New-Item -ItemType Directory $layout | Out-Null
 Copy-Item "$output/publish/*" $layout -Include *.exe, *.dll
 Copy-Item "$PSScriptRoot/Assets", "$root/licenses" $layout -Recurse

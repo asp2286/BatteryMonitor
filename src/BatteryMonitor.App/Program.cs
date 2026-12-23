@@ -7,6 +7,9 @@ namespace BatteryMonitor.App;
 
 internal static class Program
 {
+    /// <summary>Signaled when the user starts the app while it is already running.</summary>
+    public static readonly EventWaitHandle ShowRequested = new(false, EventResetMode.AutoReset, "BatteryMonitor.ShowRequested");
+
     [STAThread]
     public static void Main(string[] args)
     {
@@ -19,7 +22,11 @@ internal static class Program
 
         using var mutex = new Mutex(initiallyOwned: true, "BatteryMonitor.SingleInstance", out bool isFirst);
         if (!isFirst)
+        {
+            if (!args.Contains(Autostart.Argument))
+                ShowRequested.Set();
             return;
+        }
 
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
     }

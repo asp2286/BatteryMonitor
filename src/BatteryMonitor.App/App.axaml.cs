@@ -63,6 +63,11 @@ public partial class App : Application
             Refresh();
             ReloadPaired();
             ShowAutostartState(autostart);
+
+            ThreadPool.RegisterWaitForSingleObject(Program.ShowRequested, (_, _) => Dispatcher.UIThread.Post(ShowWindow), null, Timeout.Infinite, executeOnlyOnce: false);
+            // The tray icon alone is easy to miss, so a start by the user also opens the window.
+            if (desktop.Args?.Contains(Autostart.Argument) != true)
+                ShowWindow();
         }
 
         base.OnFrameworkInitializationCompleted();
