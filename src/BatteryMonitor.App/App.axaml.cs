@@ -30,15 +30,11 @@ public partial class App : Application
 
             var show = new NativeMenuItem("Show");
             show.Click += (_, _) => ShowWindow();
-            var autostart = new NativeMenuItem("Start with Windows")
+            var autostart = new NativeMenuItem("Start with Windows") { ToggleType = MenuItemToggleType.CheckBox };
+            autostart.Click += async (_, _) =>
             {
-                ToggleType = MenuItemToggleType.CheckBox,
-                IsChecked = Autostart.IsEnabled,
-            };
-            autostart.Click += (_, _) =>
-            {
-                Autostart.SetEnabled(!Autostart.IsEnabled);
-                autostart.IsChecked = Autostart.IsEnabled;
+                await Autostart.SetEnabledAsync(!await Autostart.IsEnabledAsync());
+                autostart.IsChecked = await Autostart.IsEnabledAsync();
             };
             var exit = new NativeMenuItem("Exit");
             exit.Click += (_, _) => desktop.Shutdown();
@@ -66,6 +62,7 @@ public partial class App : Application
             DispatcherTimer.Run(() => { Refresh(); return true; }, RefreshInterval);
             Refresh();
             ReloadPaired();
+            ShowAutostartState(autostart);
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -87,6 +84,8 @@ public partial class App : Application
         _window.Activate();
         ReloadPaired();
     }
+
+    private static async void ShowAutostartState(NativeMenuItem item) => item.IsChecked = await Autostart.IsEnabledAsync();
 
     private async void ReloadPaired()
     {

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap desktop rescap">
+
+  <!-- Placeholder Name and Publisher. Replace both with the values Partner Center assigns to the app. build.ps1 sets Version. -->
+  <Identity Name="BatteryMonitor.Dev" Publisher="CN=BatteryMonitor Dev" Version="0.0.0.0" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>BatteryMonitor</DisplayName>
+    <PublisherDisplayName>INNOVATIVE INFLUENCE TECHNOLOGY, LLC</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="BatteryMonitor.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="BatteryMonitor"
+                          Description="Shows the battery level of your wireless devices in the tray"
+                          BackgroundColor="transparent"
+                          Square150x150Logo="Assets\Square150x150Logo.png"
+                          Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- Off until the user turns on "Start with Windows" in the tray menu. TaskId is used in Autostart.cs. -->
+        <desktop:Extension Category="windows.startupTask" Executable="BatteryMonitor.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="BatteryMonitor" Enabled="false" DisplayName="BatteryMonitor" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <DeviceCapability Name="bluetooth" />
+  </Capabilities>
+</Package>
