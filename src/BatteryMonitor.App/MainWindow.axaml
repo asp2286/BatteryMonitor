@@ -1,0 +1,50 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:BatteryMonitor.App"
+        x:Class="BatteryMonitor.App.MainWindow"
+        Title="BatteryMonitor"
+        Width="320"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowDecorations="BorderOnly">
+  <StackPanel Margin="16" Spacing="16">
+    <TextBlock x:Name="Message" TextWrapping="Wrap" Opacity="0.8" />
+    <ItemsControl x:Name="Devices">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Spacing="20" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="app:DeviceRow">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <ItemsControl ItemsSource="{Binding Parts}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Rows="1" ColumnSpacing="12" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="app:BatteryPart">
+                  <StackPanel Spacing="4" Opacity="{Binding Opacity}" ToolTip.Tip="{Binding LastSeen}">
+                    <TextBlock Text="{Binding Label}" FontSize="12" />
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <TextBlock Text="{Binding Text}" FontSize="18" />
+                      <PathIcon IsVisible="{Binding IsCharging}" Width="10" Height="14"
+                                Data="M6,0 L0,8 L4,8 L3,14 L10,5 L5.5,5 Z"
+                                AutomationProperties.Name="Charging" />
+                    </StackPanel>
+                    <ProgressBar Value="{Binding Percent}" Foreground="{Binding Brush}" MinWidth="0" Height="4" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</Window>

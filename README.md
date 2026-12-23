@@ -2,23 +2,36 @@
 
 A small open-source Windows tray app that shows the battery level of your wireless devices in one place.
 
-> **Status: early development.** There is nothing to download yet. The list below is the plan for the first version, not a list of working features.
+> **Status: early development.** There is no release to download yet. You can build the app from source.
+
+## Works now
+
+- AirPods battery levels, left, right and case, read from the Bluetooth LE packets they broadcast. No connection or driver is needed
+- Tray icon showing the lowest level, and a compact window listing your paired AirPods
+
+AirPods broadcast levels rounded down to 10%, so 89% is shown as "80%+". Levels update only while the AirPods are broadcasting, for example when the case is opened nearby. AirPods Max are not supported.
+
+The packets do not say who owns the AirPods. They are matched to your paired AirPods by model, so someone else's AirPods of the same model nearby can be mistaken for yours.
 
 ## Planned for the first version
 
-- Battery sources:
-  - AirPods, from the Bluetooth LE packets they broadcast
-  - Bluetooth LE devices that implement the standard Battery Service
-  - Bluetooth headsets whose battery level Windows already reports
-- Tray icon showing the lowest battery level, and a compact window listing all devices
+- Bluetooth LE devices that implement the standard Battery Service
+- Bluetooth headsets whose battery level Windows already reports
 - Low battery notification
 - Start with Windows
 
-Each battery source will be a separate module, so support for new devices can be added without changing the rest of the app.
+## Later
 
-## Planned technology
+- [Linux support](https://github.com/asp2286/BatteryMonitor/issues/1)
 
-C#, .NET 10, WPF. Windows 10 and 11. No custom drivers.
+## Build
+
+Requires Windows 10 or 11 and the .NET 10 SDK or newer.
+
+```
+dotnet run --project src/BatteryMonitor.App
+dotnet test --solution BatteryMonitor.slnx
+```
 
 ## License
 

@@ -1,0 +1,100 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
+using BatteryMonitor.Core;
+using BatteryMonitor.Windows;
+
+namespace BatteryMonitor.App;
+
+public partial class App : Application
+{
+    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(5);
+
+    // Everything below is used on the UI thread only.
+    private readonly AirPodsTracker _tracker = new();
+    private readonly AirPodsAdvertisementSource _source = new();
+    private readonly TrayIcon _tray = new();
+    private MainWindow? _window;
+    private int? _shownPercent;
+
+    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            _window = new MainWindow();
+
+            var show = new NativeMenuItem("Show");
+            show.Click += (_, _) => ShowWindow();
+            var exit = new NativeMenuItem("Exit");
+            exit.Click += (_, _) => desktop.Shutdown();
+
+            _tray.Icon = TrayIconRenderer.Render(null);
+            _tray.Menu = [show, new NativeMenuItemSeparator(), exit];
+            _tray.Clicked += (_, _) => ToggleWindow();
+            TrayIcon.SetIcons(this, [_tray]);
+
+            _source.Received += advertisement => Dispatcher.UIThread.Post(() =>
+            {
+                if (_tracker.Process(advertisement))
+                    Refresh();
+            });
+            desktop.Exit += (_, _) =>
+            {
+                _source.Stop();
+                _tray.Dispose();
+            };
+
+            // Also resumes listening after Bluetooth is turned back on, and grays out stale levels.
+            DispatcherTimer.Run(() => { Refresh(); return true; }, RefreshInterval);
+            Refresh();
+            ReloadPaired();
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    private void ToggleWindow()
+    {
+        // Clicking the tray icon takes focus from an open window, which hides it before the click arrives.
+        if (_window!.IsVisible || _window.WasJustHidden)
+            _window.Hide();
+        else
+            ShowWindow();
+    }
+
+    private void ShowWindow()
+    {
+        Refresh();
+        _window!.Show();
+        _window.Activate();
+        ReloadPaired();
+    }
+
+    private async void ReloadPaired()
+    {
+        _tracker.SetPaired(await PairedAirPodsReader.ReadAsync());
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        bool isListening = _source.EnsureStarted();
+        var now = DateTimeOffset.Now;
+        var rows = _tracker.Devices.Select(device => new DeviceRow(device, now)).ToList();
+
+        _window!.Update(rows, isListening);
+
+        var lowest = _tracker.GetLowestPercent(now);
+        if (lowest != _shownPercent)
+        {
+            _tray.Icon = TrayIconRenderer.Render(lowest);
+            _shownPercent = lowest;
+        }
+
+        _tray.ToolTipText = rows.Count == 0 ? "BatteryMonitor" : string.Join(Environment.NewLine, rows.Select(r => r.Summary));
+    }
+}
