@@ -14,10 +14,11 @@ public static partial class PairedAirPodsReader
     /// <summary>Lists the supported AirPods paired with this computer.</summary>
     public static async Task<IReadOnlyList<PairedAirPods>> ReadAsync()
     {
+        // Arrays, not collection expressions: the WinRT generator does not cover the list type the compiler makes for those.
         var paired = await DeviceInformation.FindAllAsync(
-            BluetoothDevice.GetDeviceSelectorFromPairingState(true), [AddressProperty]);
+            BluetoothDevice.GetDeviceSelectorFromPairingState(true), new[] { AddressProperty });
         var services = await DeviceInformation.FindAllAsync(
-            $"{InstanceIdProperty}:~<\"BTHENUM\\{{\"", [InstanceIdProperty], DeviceInformationKind.Device);
+            $"{InstanceIdProperty}:~<\"BTHENUM\\{{\"", new[] { InstanceIdProperty }, DeviceInformationKind.Device);
 
         // The paired device has the user's name for it; only its service nodes carry the model ID.
         var modelIds = new Dictionary<string, ushort>(StringComparer.OrdinalIgnoreCase);

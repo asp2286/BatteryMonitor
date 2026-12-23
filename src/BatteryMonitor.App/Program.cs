@@ -16,5 +16,9 @@ internal static class Program
     }
 
     // The Avalonia previewer looks this method up by name.
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect().LogToTrace();
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
+        .UsePlatformDetect()
+        // GPU rendering costs tens of megabytes, which one small window does not need.
+        .With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Software] })
+        .LogToTrace();
 }

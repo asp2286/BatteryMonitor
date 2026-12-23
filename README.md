@@ -33,6 +33,14 @@ dotnet run --project src/BatteryMonitor.App
 dotnet test --solution BatteryMonitor.slnx
 ```
 
+To make a native build that runs without .NET installed:
+
+```
+dotnet publish src/BatteryMonitor.App -c Release -r win-x64 -o artifacts/BatteryMonitor
+```
+
+This also needs the Visual Studio C++ build tools. If the linker step fails because `vswhere.exe` is not found, add `C:\Program Files (x86)\Microsoft Visual Studio\Installer` to `PATH`.
+
 ## License
 
 [MIT](LICENSE)
