@@ -17,6 +17,7 @@ The app uses this data only to show battery levels and low battery notifications
 
 - A low battery notification contains the name of your AirPods and their battery level. Windows keeps it in the notification center until you or Windows remove it.
 - If you turn on "Start with Windows", that choice is stored in Windows on your computer.
+- When you close the welcome guide, the app saves an empty file on your computer to remember that you have seen it.
 - The portable version also stores its own name in the Windows registry so that Windows can show its notifications.
 
 ## Who receives data

@@ -1,0 +1,132 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="BatteryMonitor.App.WelcomeWindow"
+        Title="Welcome to BatteryMonitor"
+        WindowStartupLocation="CenterScreen"
+        Width="468" SizeToContent="Height" CanResize="False" CanMaximize="False">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="IllustrationBackground">#E2F4EA</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentInk">#176644</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="IllustrationBackground">#15362C</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentInk">#88E6B4</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Window.Styles>
+    <Style Selector="Button">
+      <Setter Property="Height" Value="36" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.level">
+      <Setter Property="Height" Value="4" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Background" Value="#DEE6E3" />
+    </Style>
+    <Style Selector="Button#Next">
+      <Setter Property="Background" Value="#18754C" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button#Next:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#105D3B" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Border.paper">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="BoxShadow" Value="0 6 16 0 #20113425" />
+      <Setter Property="TextElement.Foreground" Value="#192F28" />
+    </Style>
+  </Window.Styles>
+
+  <StackPanel Margin="24,16,24,24">
+    <Border Background="{DynamicResource IllustrationBackground}" CornerRadius="16" Height="174">
+      <Panel>
+        <Canvas x:Name="Pairing" Width="240" Height="164" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <!-- Open case with two earbuds and a Bluetooth badge. -->
+          <Ellipse Canvas.Left="58" Canvas.Top="142" Width="124" Height="9" Fill="#200D5136" />
+          <Border Canvas.Left="57" Canvas.Top="26" Width="126" Height="69" CornerRadius="32,32,15,15"
+                  Background="White" Padding="7">
+            <Border Background="#C2D8D3" CornerRadius="26,26,10,10" />
+          </Border>
+          <Path Fill="#8EAFAA" Data="M75,81 V65 A20,20 0 0 1 115,65 V81 Z M125,81 V65 A20,20 0 0 1 165,65 V81 Z" />
+          <Path Fill="White" Data="M83,95 V60 C56,45 80,18 104,39 C119,53 103,68 98,66 V95 Z
+                                   M157,95 V60 C184,45 160,18 136,39 C121,53 137,68 142,66 V95 Z" />
+          <Ellipse Canvas.Left="95" Canvas.Top="44" Width="11" Height="16" Fill="#263D37" />
+          <Ellipse Canvas.Left="134" Canvas.Top="44" Width="11" Height="16" Fill="#263D37" />
+          <Border Canvas.Left="54" Canvas.Top="81" Width="132" Height="65" CornerRadius="7,7,33,33"
+                  BoxShadow="inset 0 -5 7 0 #210F5340" Background="White" />
+          <Ellipse Canvas.Left="117" Canvas.Top="101" Width="6" Height="6" Fill="#1BA569" />
+          <Ellipse Canvas.Left="164" Canvas.Top="16" Width="44" Height="44" Fill="#18754C" />
+          <Path Stroke="White" StrokeThickness="2.2" StrokeJoin="Round"
+                Data="M178,30 L193,45 L185,51 V25 L193,31 L178,46" />
+          <Path Stroke="{DynamicResource AccentInk}" StrokeThickness="3" StrokeLineCap="Round"
+                Data="M41,49 Q34,57 41,65 M32,42 Q19,57 32,72 M198,85 Q205,93 198,101 M207,78 Q220,93 207,108" />
+        </Canvas>
+
+        <Border x:Name="Levels" Classes="paper" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Padding="20,14,20,18" IsVisible="False">
+          <Grid ColumnDefinitions="84,84,84" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+            <TextBlock Grid.ColumnSpan="3" Text="AirPods · Example" FontWeight="SemiBold" Margin="0,0,0,6" />
+            <TextBlock Grid.Row="1" Text="Left" FontSize="12" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="Right" FontSize="12" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="Case" FontSize="12" />
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="80%+" FontSize="18" />
+              <PathIcon Width="10" Height="14" Foreground="#18754C" Data="M6,0 L0,8 L4,8 L3,14 L10,5 L5.5,5 Z" />
+            </StackPanel>
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="100%" FontSize="18" />
+            <TextBlock Grid.Row="2" Grid.Column="2" Text="30%+" FontSize="18" />
+            <Border Grid.Row="3" Classes="level">
+              <Border Width="67" HorizontalAlignment="Left" Background="#2E7D32" CornerRadius="2" />
+            </Border>
+            <Border Grid.Row="3" Grid.Column="1" Classes="level" Background="#2E7D32" />
+            <Border Grid.Row="3" Grid.Column="2" Classes="level">
+              <Border Width="25" HorizontalAlignment="Left" Background="#B45309" CornerRadius="2" />
+            </Border>
+          </Grid>
+        </Border>
+
+        <Panel x:Name="Tray" IsVisible="False" Width="270" Height="120" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Border Classes="paper" Padding="20,14" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+              <PathIcon Width="14" Height="8" Foreground="#243C36" Data="M0,7 L7,0 L14,7 L12.5,8.5 L7,3 L1.5,8.5 Z" />
+              <Border Width="32" Height="32" CornerRadius="6" Background="#C62828">
+                <TextBlock Text="10" FontWeight="Bold" FontSize="21" Foreground="White"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <Path Stroke="#243C36" StrokeThickness="2.6" StrokeLineCap="Round" VerticalAlignment="Center"
+                    Data="M1,4 Q11,-4 21,4 M5,9 Q11,4 17,9 M10,14 H12" />
+              <PathIcon Width="21" Height="18" Foreground="#243C36"
+                        Data="M0,6 H5 L12,0 V20 L5,14 H0 Z M15,5 Q22,10 15,15 L14,13 Q18,10 14,7 Z M19,1 Q29,10 19,19 L18,17 Q25,10 18,3 Z" />
+              <TextBlock Text="9:41 AM" VerticalAlignment="Center" FontSize="16" />
+            </StackPanel>
+          </Border>
+          <Canvas>
+            <Path Data="M74,66 L76,101 L85,92 L94,108 L101,104 L92,88 L105,86 Z"
+                  Stroke="White" StrokeThickness="2" StrokeJoin="Round" Fill="#192F28" />
+          </Canvas>
+        </Panel>
+      </Panel>
+    </Border>
+
+    <StackPanel Margin="4,20,4,22" Spacing="6">
+      <TextBlock x:Name="PositionLabel" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
+      <TextBlock x:Name="Heading" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <TextBlock x:Name="Description" FontSize="15" TextWrapping="Wrap" LineHeight="22" MinHeight="66" />
+    </StackPanel>
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+      <Button x:Name="Skip" Content="Skip tour" Background="Transparent" BorderThickness="0" />
+      <Button x:Name="Back" Grid.Column="1" Content="Back" MinWidth="80" />
+      <Button x:Name="Next" Grid.Column="2" IsDefault="True" MinWidth="96" Padding="18,0" />
+    </Grid>
+  </StackPanel>
+</Window>

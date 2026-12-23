@@ -67,7 +67,9 @@ BatteryMonitor is a Win32 desktop app written in C# with the Avalonia UI framewo
 
 Thank you for testing BatteryMonitor. No account is needed.
 
-When you start the app, its window opens in the bottom right corner of the screen. It closes when you click elsewhere, and the app keeps running in the tray. Look for a gray square with a dash or a colored square with a number, possibly behind the "Show hidden icons" arrow. Click it to open the window again. Right-click it for the menu: Show, Start with Windows, Exit.
+On the first manual launch, a three-step guide explains pairing, battery readings and the tray icon. The guide uses example levels so you can try it without AirPods. Select "Skip tour" or finish with "Show batteries" to see the live battery window.
+
+The battery window opens in the bottom right corner of the screen. It closes when you click elsewhere, and the app keeps running in the tray. Look for a gray square with a dash or a colored square with a number, possibly behind the "Show hidden icons" arrow. Click it to open the window again. Right-click it for Show, Getting started, Start with Windows or Exit. Getting started reopens the guide.
 
 Without AirPods, the window says "No paired AirPods found". With Bluetooth off, it says "Bluetooth is off or not available". Both are expected.
 

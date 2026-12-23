@@ -18,6 +18,8 @@ public partial class App : Application
     private readonly AirPodsAdvertisementSource _source = new();
     private readonly TrayIcon _tray = new();
     private MainWindow? _window;
+    private WelcomeWindow? _welcome;
+    private bool _showWelcome = !WelcomeState.HasSeenGuide;
     private int? _shownPercent;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -30,6 +32,8 @@ public partial class App : Application
 
             var show = new NativeMenuItem("Show");
             show.Click += (_, _) => ShowWindow();
+            var guide = new NativeMenuItem("Getting started");
+            guide.Click += (_, _) => ShowGuide();
             var autostart = new NativeMenuItem("Start with Windows") { ToggleType = MenuItemToggleType.CheckBox };
             autostart.Click += async (_, _) =>
             {
@@ -40,7 +44,7 @@ public partial class App : Application
             exit.Click += (_, _) => desktop.Shutdown();
 
             _tray.Icon = TrayIconRenderer.Render(null);
-            _tray.Menu = [show, autostart, new NativeMenuItemSeparator(), exit];
+            _tray.Menu = [show, guide, autostart, new NativeMenuItemSeparator(), exit];
             _tray.Clicked += (_, _) => ToggleWindow();
             TrayIcon.SetIcons(this, [_tray]);
 
@@ -65,7 +69,6 @@ public partial class App : Application
             ShowAutostartState(autostart);
 
             ThreadPool.RegisterWaitForSingleObject(Program.ShowRequested, (_, _) => Dispatcher.UIThread.Post(ShowWindow), null, Timeout.Infinite, executeOnlyOnce: false);
-            // The tray icon alone is easy to miss, so a start by the user also opens the window.
             if (desktop.Args?.Contains(Autostart.Argument) != true)
                 ShowWindow();
         }
@@ -84,10 +87,46 @@ public partial class App : Application
 
     private void ShowWindow()
     {
+        if (_showWelcome || _welcome is not null)
+        {
+            ShowGuide();
+            return;
+        }
+
         Refresh();
         _window!.Show();
         _window.Activate();
         ReloadPaired();
+    }
+
+    private void ShowGuide()
+    {
+        if (_welcome is null)
+        {
+            _window!.Hide();
+            _welcome = new WelcomeWindow();
+            _welcome.Closing += OnGuideClosing;
+            _welcome.Show();
+        }
+
+        if (_welcome.WindowState == WindowState.Minimized)
+            _welcome.WindowState = WindowState.Normal;
+        _welcome.Activate();
+    }
+
+    private void OnGuideClosing(object? sender, WindowClosingEventArgs e)
+    {
+        if (e.CloseReason is WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown)
+            return;
+
+        _welcome = null;
+        if (_showWelcome)
+        {
+            _showWelcome = false;
+            WelcomeState.MarkGuideSeen();
+        }
+        // Wait until focus has left the guide before opening the auto-hiding popup.
+        Dispatcher.UIThread.Post(ShowWindow);
     }
 
     private static async void ShowAutostartState(NativeMenuItem item) => item.IsChecked = await Autostart.IsEnabledAsync();
