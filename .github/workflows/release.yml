@@ -1,0 +1,128 @@
+name: Release
+
+# The tag is the version: X.Y.Z or X.Y.Z-rc.N, without a "v" prefix.
+# A manual run only builds, tests and uploads the unsigned package.
+on:
+  push:
+    tags: ['[0-9]*']
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      package: ${{ steps.version.outputs.package }}
+    steps:
+      - name: Get version
+        id: version
+        run: |
+          $version = "0.0.0-dev.$env:GITHUB_RUN_NUMBER"
+          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            $version = $env:GITHUB_REF_NAME
+            if ($version -cnotmatch '\A[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?\z') {
+              throw "Tag '$version' is not a version. Expected X.Y.Z or X.Y.Z-rc.N."
+            }
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "package=BatteryMonitor-$version-win-x64" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test
+        run: dotnet test --solution BatteryMonitor.slnx
+
+      - name: Publish
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # The Native AOT linker step looks for vswhere.exe in PATH.
+          $env:PATH = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer;$env:PATH"
+          dotnet publish src/BatteryMonitor.App -c Release -r win-x64 "-p:Version=$env:VERSION" -o publish
+
+      - name: Assemble package
+        run: |
+          New-Item -ItemType Directory package | Out-Null
+          Copy-Item publish/* package -Include *.exe, *.dll
+          Copy-Item LICENSE package/LICENSE.txt
+          Copy-Item licenses package -Recurse
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-${{ steps.version.outputs.package }}
+          path: package
+          if-no-files-found: error
+          retention-days: 7
+
+  # Every step runs only if all previous ones succeeded, so an unsigned exe cannot reach the release.
+  release:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      id-token: write
+      contents: write
+    env:
+      PACKAGE: ${{ needs.build.outputs.package }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-${{ needs.build.outputs.package }}
+          path: ${{ needs.build.outputs.package }}
+
+      - uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # The DLLs are already signed by their publishers.
+      - name: Sign
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: ${{ vars.SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
+          files: ${{ github.workspace }}\${{ needs.build.outputs.package }}\BatteryMonitor.exe
+          file-digest: SHA256
+          # Signing certificates live for about three days. The timestamp keeps the signature valid after that.
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Verify signature
+        run: |
+          $publisher = 'INNOVATIVE INFLUENCE TECHNOLOGY, LLC'
+          $signature = Get-AuthenticodeSignature "$env:PACKAGE/BatteryMonitor.exe"
+          $subject = $signature.SignerCertificate.Subject
+          if ($signature.Status -ne 'Valid') { throw "Signature is $($signature.Status): $($signature.StatusMessage)" }
+          if (-not "$subject".Contains($publisher)) { throw "Unexpected publisher: $subject" }
+          if (-not $signature.TimeStamperCertificate) { throw 'Signature has no timestamp.' }
+          "Signed by $subject"
+
+      - name: Pack
+        run: |
+          Compress-Archive $env:PACKAGE "$env:PACKAGE.zip"
+          $hash = (Get-FileHash "$env:PACKAGE.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $env:PACKAGE.zip" > "$env:PACKAGE.zip.sha256"
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $prerelease = $env:VERSION.Contains('-') ? @('--prerelease') : @()
+          gh release create $env:VERSION "$env:PACKAGE.zip" "$env:PACKAGE.zip.sha256" --verify-tag --draft --generate-notes --title "BatteryMonitor $env:VERSION" @prerelease
