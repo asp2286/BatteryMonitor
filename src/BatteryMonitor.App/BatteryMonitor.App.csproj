@@ -19,4 +19,9 @@
     <ProjectReference Include="..\BatteryMonitor.Windows\BatteryMonitor.Windows.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The linker writes the full path of the pdb into the exe, which exposes the folders of whoever built it. Keep only the file name. -->
+    <LinkerArg Include="/PDBALTPATH:$(AssemblyName).pdb" />
+  </ItemGroup>
+
 </Project>
