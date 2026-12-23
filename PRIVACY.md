@@ -30,7 +30,8 @@ Microsoft may collect installation, usage and crash information about apps throu
 
 - Exit the app or turn off Bluetooth to stop it from reading Bluetooth messages.
 - Turn off its notifications in Windows notification settings.
-- Uninstall the app to remove it. For the portable version, turn off "Start with Windows" first, then delete its folder.
+- For the Microsoft Store version, uninstall BatteryMonitor from Windows Settings.
+- For the portable version, turn off "Start with Windows", choose "Exit" from the tray menu and delete the app folder. To remove the welcome guide marker as well, delete `%LOCALAPPDATA%\BatteryMonitor\welcome.seen` if it exists.
 
 ## Changes and contact
 

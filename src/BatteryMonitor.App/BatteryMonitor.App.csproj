@@ -4,9 +4,16 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <AssemblyName>BatteryMonitor</AssemblyName>
+    <ApplicationIcon>BatteryMonitor.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <PublishAot>true</PublishAot>
   </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="BatteryMonitor.ico" />
+    <AvaloniaResource Include="../../packaging/msix/Assets/Square44x44Logo.targetsize-256_altform-unplated.png"
+                      Link="Assets/BatteryMonitor.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />
