@@ -41,6 +41,10 @@ dotnet publish src/BatteryMonitor.App -c Release -r win-x64 -o artifacts/Battery
 
 This also needs the Visual Studio C++ build tools. If the linker step fails because `vswhere.exe` is not found, add `C:\Program Files (x86)\Microsoft Visual Studio\Installer` to `PATH`.
 
+## Privacy
+
+BatteryMonitor makes no network connections and sends no data anywhere. See the [privacy policy](PRIVACY.md).
+
 ## License
 
 [MIT](LICENSE)
