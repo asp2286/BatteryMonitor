@@ -2,7 +2,7 @@
 
 A small open-source Windows tray app that shows the battery level of your wireless devices in one place.
 
-> **Status: early development.** There is no release to download yet. You can build the app from source.
+> **Status: early development.** You can download a preview build from [Releases](https://github.com/asp2286/BatteryMonitor/releases).
 
 ## Works now
 
