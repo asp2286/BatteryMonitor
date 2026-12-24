@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace BatteryMonitor.Windows;
 
 /// <summary>Tells the MSIX package from the portable build.</summary>
-internal static partial class PackageIdentity
+public static partial class PackageIdentity
 {
     private const int NoPackage = 15700; // APPMODEL_ERROR_NO_PACKAGE
 
@@ -18,6 +18,10 @@ internal static partial class PackageIdentity
         uint length = 0;
         return GetCurrentPackageFullName(ref length, 0) != NoPackage;
     }
+
+    public static string SettingsDirectory => Exists
+        ? global::Windows.Storage.ApplicationData.Current.LocalFolder.Path
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BatteryMonitor");
 
     [LibraryImport("kernel32.dll")]
     private static partial int GetCurrentPackageFullName(ref uint length, nint name);

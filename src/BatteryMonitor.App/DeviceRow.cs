@@ -6,10 +6,10 @@ namespace BatteryMonitor.App;
 /// <summary>Display values of one device. Rebuilt on every refresh.</summary>
 public sealed class DeviceRow
 {
-    public DeviceRow(AirPodsStatus status, DateTimeOffset now)
+    public DeviceRow(AirPodsStatus status, DateTimeOffset now, int threshold)
     {
         Name = status.Name;
-        Parts = [.. status.Parts.Select(p => new BatteryPart(p.Label, p.Level, now))];
+        Parts = [.. status.Parts.Select(p => new BatteryPart(p.Label, p.Level, now, threshold))];
     }
 
     public string Name { get; }
@@ -21,7 +21,7 @@ public sealed class DeviceRow
     public static string Describe(IEnumerable<BatteryPart> parts) => string.Join(", ", parts.Select(p => $"{p.Label} {p.Text}"));
 }
 
-public sealed class BatteryPart(string label, BatteryLevel? level, DateTimeOffset now)
+public sealed class BatteryPart(string label, BatteryLevel? level, DateTimeOffset now, int threshold)
 {
     private readonly bool _isFresh = level?.IsFresh(now) ?? false;
 
@@ -40,7 +40,7 @@ public sealed class BatteryPart(string label, BatteryLevel? level, DateTimeOffse
 
     public bool IsCharging => _isFresh && level!.IsCharging;
 
-    public IBrush Brush => BatteryColors.For(_isFresh ? level!.Percent : null);
+    public IBrush Brush => BatteryColors.For(_isFresh ? level!.Percent : null, threshold);
 
     public double Opacity => _isFresh ? 1 : 0.65;
 

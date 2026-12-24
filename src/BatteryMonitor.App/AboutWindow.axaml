@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="BatteryMonitor.App.AboutWindow"
+        Title="About BatteryMonitor" Icon="/BatteryMonitor.ico"
+        Width="398" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        CanResize="False" CanMaximize="False" ShowInTaskbar="False">
+  <StackPanel Margin="22,14,22,22" Spacing="8">
+    <Image Source="/Assets/BatteryMonitor.png" Width="64" Height="64" />
+    <TextBlock Text="BatteryMonitor" FontSize="23" FontWeight="SemiBold" HorizontalAlignment="Center" />
+    <TextBlock x:Name="VersionLabel" HorizontalAlignment="Center" Opacity="0.75" />
+    <TextBlock Text="INNOVATIVE INFLUENCE TECHNOLOGY, LLC" FontSize="13" HorizontalAlignment="Center" />
+    <UniformGrid Columns="2" ColumnSpacing="8" RowSpacing="8" Margin="0,12,0,0">
+      <Button x:Name="Project" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="GitHub" />
+      <Button x:Name="Report" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="Report an issue" />
+      <Button x:Name="Privacy" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="Privacy policy" />
+      <Button x:Name="Licenses" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="Licenses" />
+    </UniformGrid>
+    <TextBlock x:Name="Error" IsVisible="False" TextWrapping="Wrap" />
+  </StackPanel>
+</Window>

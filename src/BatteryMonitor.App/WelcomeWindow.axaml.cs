@@ -18,7 +18,7 @@ public partial class WelcomeWindow : Window
             (Levels, "Read the battery levels",
                 "AirPods report charge in 10% steps. For example, 80%+ means 80–89%. A lightning bolt means charging. Gray numbers show older readings."),
             (Tray, "Find BatteryMonitor in the tray",
-                "The number by the clock shows the lowest charge. Look under the arrow if it’s hidden. Click the number for details. You’ll get an alert below 20%."),
+                "The number by the clock shows the lowest charge. Look under the arrow if it’s hidden. Click the number for details. You can adjust low battery alerts in Settings."),
         ];
         Back.Click += (_, _) => ShowStep(_index - 1);
         Skip.Click += (_, _) => Close();

@@ -1,6 +1,6 @@
 namespace BatteryMonitor.Core;
 
-public sealed record PairedAirPods(string Name, ushort ModelId);
+public sealed record PairedAirPods(string Name, ushort ModelId, bool IsConnected = false);
 
 public sealed record AirPodsAdvertisement(ulong Address, int Rssi, DateTimeOffset Timestamp, AirPodsPacket Packet);
 
@@ -15,6 +15,19 @@ public readonly record struct DevicePart(string Label, BatteryLevel? Level);
 
 public sealed record AirPodsStatus(string Name, BatteryLevel? Left, BatteryLevel? Right, BatteryLevel? Case)
 {
+    public bool IsConnected { get; init; }
+
+    public bool IsVisible(DeviceFilter filter, DateTimeOffset now) =>
+        filter == DeviceFilter.All || IsConnected ||
+        (filter == DeviceFilter.Active && Parts.Any(p => p.Level?.IsFresh(now) == true));
+
+    public AirPodsStatus FreshOnly(DateTimeOffset now) => this with
+    {
+        Left = Left?.IsFresh(now) == true ? Left : null,
+        Right = Right?.IsFresh(now) == true ? Right : null,
+        Case = Case?.IsFresh(now) == true ? Case : null
+    };
+
     public IReadOnlyList<DevicePart> Parts => [new("Left", Left), new("Right", Right), new("Case", Case)];
 }
 
@@ -36,19 +49,23 @@ public sealed class AirPodsTracker
     /// <summary>Replaces the list of paired AirPods, keeping the levels of those that are still paired.</summary>
     public void SetPaired(IEnumerable<PairedAirPods> paired)
     {
-        var names = paired
+        var groups = paired
             .GroupBy(d => d.ModelId)
-            .ToDictionary(g => g.Key, g => string.Join(" / ", g.Select(d => d.Name).Order(StringComparer.Ordinal)));
+            .ToDictionary(g => g.Key, g => new
+            {
+                Name = string.Join(" / ", g.Select(d => d.Name).Order(StringComparer.Ordinal)),
+                Connected = g.Any(d => d.IsConnected)
+            });
 
-        foreach (var gone in _entries.Keys.Where(id => !names.ContainsKey(id)).ToList())
+        foreach (var gone in _entries.Keys.Where(id => !groups.ContainsKey(id)).ToList())
             _entries.Remove(gone);
 
-        foreach (var (modelId, name) in names)
+        foreach (var (modelId, group) in groups)
         {
             if (_entries.TryGetValue(modelId, out var entry))
-                entry.Status = entry.Status with { Name = name };
+                entry.Status = entry.Status with { Name = group.Name, IsConnected = group.Connected };
             else
-                _entries.Add(modelId, new Entry(new AirPodsStatus(name, null, null, null)));
+                _entries.Add(modelId, new Entry(new AirPodsStatus(group.Name, null, null, null) { IsConnected = group.Connected }));
         }
     }
 
@@ -79,8 +96,9 @@ public sealed class AirPodsTracker
     }
 
     /// <summary>The lowest level that is still fresh, or null when there is none.</summary>
-    public int? GetLowestPercent(DateTimeOffset now) =>
+    public int? GetLowestPercent(DateTimeOffset now, DeviceFilter filter = DeviceFilter.All) =>
         _entries.Values
+            .Where(e => e.Status.IsVisible(filter, now))
             .SelectMany(e => e.Status.Parts)
             .Where(part => part.Level?.IsFresh(now) == true)
             .Min(part => part.Level?.Percent);

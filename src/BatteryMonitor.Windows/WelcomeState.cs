@@ -1,15 +1,9 @@
-using Windows.Storage;
-
 namespace BatteryMonitor.Windows;
 
 /// <summary>Only the fact that the guide was dismissed is stored, once per Windows user.</summary>
 public static class WelcomeState
 {
-    private static string MarkerPath => Path.Combine(
-        PackageIdentity.Exists
-            ? ApplicationData.Current.LocalFolder.Path
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BatteryMonitor"),
-        "welcome.seen");
+    private static string MarkerPath => Path.Combine(PackageIdentity.SettingsDirectory, "welcome.seen");
 
     public static bool HasSeenGuide => File.Exists(MarkerPath);
 

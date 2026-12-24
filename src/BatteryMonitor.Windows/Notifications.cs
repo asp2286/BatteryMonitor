@@ -14,7 +14,14 @@ public static class Notifications
         var lines = content.GetElementsByTagName("text");
         lines[0].AppendChild(content.CreateTextNode(title));
         lines[1].AppendChild(content.CreateTextNode(text));
-        CreateNotifier().Show(new ToastNotification(content));
+        try
+        {
+            CreateNotifier().Show(new ToastNotification(content));
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Runtime.InteropServices.COMException)
+        {
+            // Notifications are optional. Windows may block the notifier or its registration.
+        }
     }
 
     private static ToastNotifier CreateNotifier()

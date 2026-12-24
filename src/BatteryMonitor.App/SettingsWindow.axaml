@@ -1,0 +1,218 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="BatteryMonitor.App.SettingsWindow"
+        Background="{DynamicResource Backdrop}"
+        Title="BatteryMonitor" Icon="/BatteryMonitor.ico" Width="542" MinWidth="482" MinHeight="280"
+        SizeToContent="Height" WindowStartupLocation="CenterScreen" CanMaximize="False">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Backdrop">#F3F4F6</SolidColorBrush>
+          <SolidColorBrush x:Key="Sheet">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="Ink">#202124</SolidColorBrush>
+          <SolidColorBrush x:Key="Rule">#1D000000</SolidColorBrush>
+          <SolidColorBrush x:Key="Mint">#18754C</SolidColorBrush>
+          <SolidColorBrush x:Key="OnMint">White</SolidColorBrush>
+          <SolidColorBrush x:Key="ToggleSwitchFillOn">#18754C</SolidColorBrush>
+          <SolidColorBrush x:Key="ToggleSwitchStrokeOn">#18754C</SolidColorBrush>
+          <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver">#12613F</SolidColorBrush>
+          <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver">#12613F</SolidColorBrush>
+          <SolidColorBrush x:Key="ToggleSwitchKnobFillOn">White</SolidColorBrush>
+          <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver">White</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Backdrop">#202122</SolidColorBrush>
+          <SolidColorBrush x:Key="Sheet">#2B2C2E</SolidColorBrush>
+          <SolidColorBrush x:Key="Ink">#F6F6F6</SolidColorBrush>
+          <SolidColorBrush x:Key="Rule">#25FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="Mint">#88E6B4</SolidColorBrush>
+          <SolidColorBrush x:Key="OnMint">#18271F</SolidColorBrush>
+          <SolidColorBrush x:Key="ToggleSwitchFillOn">#88E6B4</SolidColorBrush>
+          <SolidColorBrush x:Key="ToggleSwitchStrokeOn">#88E6B4</SolidColorBrush>
+          <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver">#73D8A0</SolidColorBrush>
+          <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver">#73D8A0</SolidColorBrush>
+          <SolidColorBrush x:Key="ToggleSwitchKnobFillOn">#18271F</SolidColorBrush>
+          <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver">#18271F</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Window.Styles>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="2,15,0,7" />
+    </Style>
+    <Style Selector="Border.group">
+      <Setter Property="Background" Value="{DynamicResource Sheet}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Rule}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Padding" Value="14,1" />
+    </Style>
+    <Style Selector="Grid.row">
+      <Setter Property="Margin" Value="2,7" />
+      <Setter Property="MinHeight" Value="32" />
+    </Style>
+    <Style Selector="Path.glyph">
+      <Setter Property="Stroke" Value="{DynamicResource Ink}" />
+      <Setter Property="StrokeThickness" Value="1.55" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.line">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource Rule}" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="Opacity" Value="0.74" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="ToggleSwitch">
+      <Setter Property="OnContent" Value="{x:Null}" />
+      <Setter Property="OffContent" Value="{x:Null}" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="MinWidth" Value="0" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="CornerRadius" Value="5" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{DynamicResource Mint}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnMint}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="15,6" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ToggleSwitchFillOnPointerOver}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnMint}" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Mint}" />
+      <Setter Property="Padding" Value="4,6" />
+    </Style>
+  </Window.Styles>
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="20,8,20,12">
+      <TextBlock Text="Settings" FontSize="25" FontWeight="SemiBold" Margin="2,0" />
+      <TextBlock Classes="section" Text="General" />
+      <Border Classes="group">
+        <StackPanel>
+          <Grid Classes="row" ColumnDefinitions="34,*,Auto">
+            <Path Classes="glyph" Data="M2,4 L20,1.5 V20.5 L2,18 Z M10,3 V19 M2,11 H20" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="Start with Windows" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="2" x:Name="Start" AutomationProperties.Name="Start with Windows" />
+          </Grid>
+          <Border Classes="line" />
+          <Grid Classes="row" ColumnDefinitions="34,*,Auto">
+            <Path Classes="glyph" Data="M10,2 A9,9 0 1 0 20,12 A8,8 0 0 1 10,2 Z" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="Theme" />
+            </StackPanel>
+            <ComboBox Width="148" Grid.Column="2" x:Name="ThemeChoice" AutomationProperties.Name="Theme" />
+          </Grid>
+        </StackPanel>
+      </Border>
+      <TextBlock x:Name="StartError" Classes="hint" IsVisible="False" Margin="4,4" />
+      <TextBlock Classes="section" Text="Devices" />
+      <Border Classes="group">
+        <StackPanel>
+          <Grid Classes="row" ColumnDefinitions="34,*,Auto">
+            <Path Classes="glyph" Data="M2,14 V11 A9,9 0 0 1 20,11 V14 M2,12 H6 V19 H4 Q2,19 2,17 Z M20,12 H16 V19 H18 Q20,19 20,17 Z" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="Show devices" />
+              <TextBlock Classes="hint" x:Name="DeviceHint" />
+            </StackPanel>
+            <ComboBox Width="174" Grid.Column="2" x:Name="DeviceChoice" AutomationProperties.Name="Show devices" />
+          </Grid>
+          <Border Classes="line" />
+          <Grid Classes="row" ColumnDefinitions="34,*,Auto">
+            <Path Classes="glyph" Data="M11,2 A9,9 0 1 1 10.99,2 Z M11,6 V11 L14,13" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="Show last known battery level" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="2" x:Name="LastKnown" AutomationProperties.Name="Show last known battery level" />
+          </Grid>
+        </StackPanel>
+      </Border>
+      <TextBlock Classes="section" Text="Notifications" />
+      <Border Classes="group">
+        <StackPanel>
+          <Grid Classes="row" ColumnDefinitions="34,*,Auto">
+            <Path Classes="glyph" Data="M3,16 Q5,14 5,10 V9 A6,6 0 0 1 17,9 V10 Q17,14 19,16 Z M9,19 Q11,21 13,19 M11,2 V3" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="Low battery alerts" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="2" x:Name="Alerts" AutomationProperties.Name="Low battery alerts" />
+          </Grid>
+          <Border Classes="line" />
+          <Grid Classes="row" ColumnDefinitions="34,*,Auto" x:Name="ThresholdRow">
+            <Path Classes="glyph" Data="M2,6 H16 Q18,6 18,8 V14 Q18,16 16,16 H2 Z M5,9 V13 M20.5,10 V12" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="Alert below" />
+            </StackPanel>
+            <ComboBox Width="110" Grid.Column="2" x:Name="Threshold" AutomationProperties.Name="Alert below" />
+          </Grid>
+        </StackPanel>
+      </Border>
+      <TextBlock Classes="section" Text="Updates" />
+      <Border Classes="group" x:Name="PortableUpdates">
+        <StackPanel>
+          <Grid Classes="row" ColumnDefinitions="34,*,Auto">
+            <Path Classes="glyph" Data="M3,10 A8,8 0 0 1 17.5,6 L19,8 M19,3 V8 H14 M19,12 A8,8 0 0 1 4.5,16 L3,14 M3,19 V14 H8" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="Check automatically" />
+              <TextBlock Classes="hint" Text="Once a day via GitHub" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="2" x:Name="Automatic" AutomationProperties.Name="Check automatically" />
+          </Grid>
+          <Border Classes="line" />
+          <Grid Classes="row" ColumnDefinitions="34,*,Auto">
+            <Path Classes="glyph" Data="M8,2 H14 M9,2 V9 L3,18 Q2,20 5,20 H17 Q20,20 19,18 L13,9 V2 M7,13 H15" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="Include release candidates (RC)" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="2" x:Name="IncludeRc" AutomationProperties.Name="Include release candidates (RC)" />
+          </Grid>
+          <Border Classes="line" />
+          <Grid Classes="row" ColumnDefinitions="34,*,Auto">
+            <Path x:Name="StateIcon" Classes="glyph" Stroke="{DynamicResource Mint}" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,1,6,1">
+              <TextBlock x:Name="Status" TextWrapping="Wrap" />
+              <TextBlock x:Name="VersionLabel" Classes="hint" />
+            </StackPanel>
+            <Button x:Name="Check" Grid.Column="2" Classes="primary" Content="Check now" VerticalAlignment="Center" />
+          </Grid>
+          <StackPanel x:Name="Offer" IsVisible="False" Orientation="Horizontal"
+                      HorizontalAlignment="Right" Spacing="10" Margin="0,0,0,10">
+            <Button x:Name="Skip" Classes="link" Content="Skip this version" />
+            <Button x:Name="ViewRelease" Classes="primary" Content="View release" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <Border x:Name="StoreUpdates" Classes="group" IsVisible="False">
+        <StackPanel Margin="2,12">
+          <TextBlock Text="Updates are managed by Microsoft Store" TextWrapping="Wrap" />
+          <TextBlock x:Name="StoreVersion" Classes="hint" />
+        </StackPanel>
+      </Border>
+      <Grid ColumnDefinitions="*,Auto" Margin="2,10,0,0">
+        <TextBlock x:Name="SaveStatus" Classes="hint" VerticalAlignment="Center" />
+        <Button x:Name="About" Grid.Column="1" Classes="link" Content="About BatteryMonitor" />
+      </Grid>
+      <TextBlock x:Name="LinkError" Classes="hint" IsVisible="False" />
+    </StackPanel>
+  </ScrollViewer>
+</Window>

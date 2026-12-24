@@ -6,7 +6,7 @@ Texts to paste into Partner Center. Describe only what the released version does
 
 See how much charge your AirPods have left, right from the Windows taskbar.
 
-BatteryMonitor sits in the tray and shows the lowest battery level as a number. Click it to see the left earbud, the right earbud and the charging case separately, and whether they are charging. When a level drops below 20%, you get a notification.
+BatteryMonitor sits in the tray and shows the lowest battery level as a number. Click it to see the left earbud, the right earbud and the charging case separately, and whether they are charging. Choose when to receive low battery notifications in Settings.
 
 The app reads the battery messages that AirPods broadcast over Bluetooth. It needs no driver and works even when the AirPods are connected to your phone.
 
@@ -29,7 +29,8 @@ A small tray app that shows the battery level of your AirPods: left, right and c
 
 - Lowest battery level always visible in the tray
 - Separate levels for the left earbud, right earbud and case
-- Notification when a level drops below 20%
+- Adjustable low battery threshold (20% by default)
+- Show all paired, connected or recently active AirPods
 - Shows what is charging
 - Optional start with Windows
 - Light and dark theme
@@ -69,7 +70,7 @@ Thank you for testing BatteryMonitor. No account is needed.
 
 On the first manual launch, a three-step guide explains pairing, battery readings and the tray icon. The guide uses example levels so you can try it without AirPods. Select "Skip tour" or finish with "Show batteries" to see the live battery window.
 
-The battery window opens in the bottom right corner of the screen. It closes when you click elsewhere, and the app keeps running in the tray. Look for a gray square with a dash or a colored square with a number, possibly behind the "Show hidden icons" arrow. Click it to open the window again. Right-click it for Show, Getting started, Start with Windows or Exit. Getting started reopens the guide.
+The battery window opens in the bottom right corner of the screen. It closes when you click elsewhere, and the app keeps running in the tray. Look for a gray square with a dash or a colored square with a number, possibly behind the "Show hidden icons" arrow. Click it to open the window again. Right-click it for Show, Settings, Getting started or Exit. Settings includes Start with Windows, device filters, themes and alerts. Getting started reopens the guide.
 
 Without AirPods, the window says "No paired AirPods found". With Bluetooth off, it says "Bluetooth is off or not available". Both are expected.
 

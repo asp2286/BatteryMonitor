@@ -40,11 +40,11 @@ public partial class MainWindow : Window
 
     public bool WasJustHidden => _hiddenAt != 0 && Stopwatch.GetElapsedTime(_hiddenAt) < JustHidden;
 
-    public void Update(IReadOnlyList<DeviceRow> rows, bool isListening)
+    public void Update(IReadOnlyList<DeviceRow> rows, bool isListening, string? emptyMessage)
     {
         Devices.ItemsSource = rows;
         Message.Text = !isListening ? "Bluetooth is off or not available."
-            : rows.Count == 0 ? "No paired AirPods found. Pair them in Windows Bluetooth settings."
+            : rows.Count == 0 ? emptyMessage
             : rows.All(r => r.Parts.All(p => p.LastSeen is null)) ? "Waiting for AirPods. Open the case near this computer."
             : null;
         Message.IsVisible = Message.Text is not null;

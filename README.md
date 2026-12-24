@@ -8,8 +8,19 @@ A small open-source Windows tray app that shows the battery level of your wirele
 
 - AirPods battery levels, left, right and case, read from the Bluetooth LE packets they broadcast. No connection or driver is needed
 - Tray icon showing the lowest level, and a compact window listing your paired AirPods
-- Notification when a level drops below 20%, once per discharge
-- Optional start with Windows, switched on in the tray menu
+- Low battery alerts once per discharge, with a configurable threshold (20% by default)
+- Optional start with Windows and system, light or dark themes
+- Right-click the tray icon and choose **Settings** to change preferences. Changes are saved immediately.
+
+## Which devices appear?
+
+**Active devices** (default) shows AirPods connected to this PC or seen in the last five minutes. **Connected only** follows the Bluetooth connection to this PC. **All paired devices** also shows inactive pairs. The same filter applies to the tray, tooltip and low battery alerts. Stale readings can be shown in gray, but never count toward the tray minimum or trigger alerts.
+
+## Updates
+
+The portable build can check GitHub Releases on demand or once a day if enabled. **Include release candidates (RC)** starts on for RC builds and off for stable builds. **View release** opens the download page in your browser. To update, exit the app and extract the entire new ZIP over the old files. Microsoft Store handles updates for the Store build.
+
+## AirPods limitations
 
 AirPods broadcast levels rounded down to 10%, so 89% is shown as "80%+". Levels update only while the AirPods are broadcasting, for example when the case is opened nearby. AirPods Max are not supported.
 
@@ -43,7 +54,7 @@ This also needs the Visual Studio C++ build tools. If the linker step fails beca
 
 ## Privacy
 
-BatteryMonitor makes no network connections and sends no data anywhere. See the [privacy policy](PRIVACY.md).
+Battery readings and device details stay on your computer. Only the portable build offers optional update checks through GitHub. See the [privacy policy](PRIVACY.md).
 
 ## License
 

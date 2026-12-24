@@ -11,12 +11,12 @@ internal static class TrayIconRenderer
     private const int Size = 32;
 
     /// <summary>Draws the level as a number on a colored square, or a dash when it is unknown.</summary>
-    public static WindowIcon Render(int? percent)
+    public static WindowIcon Render(int? percent, int threshold)
     {
         using var bitmap = new RenderTargetBitmap(new PixelSize(Size, Size));
         using (var context = bitmap.CreateDrawingContext())
         {
-            context.DrawRectangle(BatteryColors.For(percent), null, new RoundedRect(new Rect(0, 0, Size, Size), 6));
+            context.DrawRectangle(BatteryColors.For(percent, threshold), null, new RoundedRect(new Rect(0, 0, Size, Size), 6));
 
             var text = new FormattedText(
                 percent?.ToString(CultureInfo.InvariantCulture) ?? "–",

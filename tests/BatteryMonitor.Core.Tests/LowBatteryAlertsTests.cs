@@ -53,6 +53,13 @@ public class LowBatteryAlertsTests
     }
 
     [Fact]
+    public void A_new_alert_does_not_include_missing_or_recovered_parts()
+    {
+        Update(Level(10), Level(10));
+        Assert.Equal(["Case"], Update(null, Level(20), Level(10)));
+    }
+
+    [Fact]
     public void Tracks_devices_separately()
     {
         Assert.Equal(["Left"], Update(Level(10), name: "A"));
