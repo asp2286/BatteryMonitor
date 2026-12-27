@@ -1,8 +1,10 @@
 # BatteryMonitor
 
+![BatteryMonitor showing battery levels for AirPods Pro and Magic Mouse](docs/images/batterymonitor.png)
+
 A small open-source Windows tray app that shows the battery level of your wireless devices in one place.
 
-> **Status: early development.** You can download a preview build from [Releases](https://github.com/asp2286/BatteryMonitor/releases).
+[Download the latest stable release for Windows x64](https://github.com/asp2286/BatteryMonitor/releases/latest)
 
 ## Works now
 
