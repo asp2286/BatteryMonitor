@@ -154,7 +154,7 @@ public partial class App : Application
         if (_welcome is null)
         {
             _window!.Hide();
-            _welcome = new WelcomeWindow();
+            _welcome = new WelcomeWindow(_preferences);
             _welcome.Closing += OnGuideClosing;
             _welcome.Show();
         }

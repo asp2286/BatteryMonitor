@@ -7,6 +7,12 @@
         Width="468" SizeToContent="Height" CanResize="False" CanMaximize="False">
   <Window.Resources>
     <ResourceDictionary>
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked">#18754C</SolidColorBrush>
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver">#105D3B</SolidColorBrush>
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed">#0D4F33</SolidColorBrush>
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked">White</SolidColorBrush>
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver">White</SolidColorBrush>
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed">White</SolidColorBrush>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="IllustrationBackground">#E2F4EA</SolidColorBrush>
@@ -49,7 +55,7 @@
   </Window.Styles>
 
   <StackPanel Margin="24,16,24,24">
-    <Border Background="{DynamicResource IllustrationBackground}" CornerRadius="16" Height="174">
+    <Border x:Name="Illustration" Background="{DynamicResource IllustrationBackground}" CornerRadius="16" Height="174">
       <Panel>
         <StackPanel x:Name="Pairing" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
           <Viewbox Width="204" Height="140">
@@ -135,6 +141,12 @@
       <TextBlock x:Name="PositionLabel" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
       <TextBlock x:Name="Heading" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
       <TextBlock x:Name="Description" FontSize="15" TextWrapping="Wrap" LineHeight="22" MinHeight="66" />
+      <StackPanel x:Name="UpdateOption" IsVisible="False" Margin="0,2,0,0">
+        <CheckBox x:Name="Automatic" Content="Check GitHub for updates once a day"
+                  MinHeight="32" ToolTip.Tip="Get notified when a new version is available. You choose when to install it." />
+        <TextBlock x:Name="SaveError" Text="Couldn't save this choice. It applies until you exit."
+                   IsVisible="False" FontSize="12" TextWrapping="Wrap" />
+      </StackPanel>
     </StackPanel>
     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
       <Button x:Name="Skip" Content="Skip tour" Background="Transparent" BorderThickness="0" />

@@ -24,7 +24,7 @@ The app uses this data only to show battery levels and low battery notifications
 
 ## Who receives data
 
-The portable build queries the public BatteryMonitor releases API when you select **Check for updates** or **Check now**. If you turn on **Check automatically**, the app checks once a day while running and may retry after a failed check. Automatic checks are off by default. GitHub receives your IP address and standard request information identifying BatteryMonitor. The request does not include your settings, installed version or device data. The app compares versions on your computer. See the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+The portable build queries the public BatteryMonitor releases API when you select **Check for updates** or **Check now**. If you enable automatic checks in the welcome guide or Settings, the app checks once a day while running and may retry after a failed check. Automatic checks are off by default. GitHub receives your IP address and standard request information identifying BatteryMonitor. The request does not include your settings, installed version or device data. The app compares versions on your computer. See the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 Opening a link from BatteryMonitor takes you to GitHub in your default browser.
 

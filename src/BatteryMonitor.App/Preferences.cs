@@ -5,7 +5,7 @@ using BatteryMonitor.Windows;
 
 namespace BatteryMonitor.App;
 
-/// <summary>Shared by the tray and Settings. Changes and notifications are delivered on the UI thread.</summary>
+/// <summary>Shared by the tray, Settings and welcome guide. Changes are delivered on the UI thread.</summary>
 public sealed class Preferences : IDisposable
 {
     public static readonly string VersionText = typeof(App).Assembly
@@ -55,6 +55,12 @@ public sealed class Preferences : IDisposable
         Value = next;
         Saved = _store.TrySave(next);
         Changed?.Invoke();
+    }
+
+    public void SetAutomaticUpdates(bool enabled)
+    {
+        if (!IsStore && Value.AutomaticUpdates != enabled)
+            Apply(Value with { AutomaticUpdates = enabled });
     }
 
     public void Skip()

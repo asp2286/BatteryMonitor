@@ -6,7 +6,26 @@ namespace BatteryMonitor.App;
 public partial class WelcomeWindow : Window
 {
     private readonly (Control Picture, string Heading, string Description)[] _steps;
+    private readonly bool _offerUpdates;
     private int _index;
+
+    public WelcomeWindow(Preferences preferences) : this()
+    {
+        if (preferences.IsStore)
+            return;
+
+        _offerUpdates = true;
+        void Refresh()
+        {
+            Automatic.IsChecked = preferences.Value.AutomaticUpdates;
+            SaveError.IsVisible = !preferences.Saved;
+        }
+
+        Refresh();
+        Automatic.IsCheckedChanged += (_, _) => preferences.SetAutomaticUpdates(Automatic.IsChecked == true);
+        preferences.Changed += Refresh;
+        Closed += (_, _) => preferences.Changed -= Refresh;
+    }
 
     public WelcomeWindow()
     {
@@ -48,7 +67,11 @@ public partial class WelcomeWindow : Window
         Heading.Text = step.Heading;
         Description.Text = step.Description;
         Back.IsVisible = index > 0;
-        Skip.IsVisible = index < _steps.Length - 1;
-        Next.Content = Skip.IsVisible ? "Next" : "Show batteries";
+        bool lastStep = index == _steps.Length - 1;
+        Skip.IsVisible = !lastStep;
+        Next.Content = lastStep ? "Show batteries" : "Next";
+        UpdateOption.IsVisible = _offerUpdates && lastStep;
+        // Keep the navigation buttons in place when the checkbox appears.
+        Illustration.Height = UpdateOption.IsVisible ? 134 : 174;
     }
 }

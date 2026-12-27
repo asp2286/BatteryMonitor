@@ -25,7 +25,9 @@ Direct Bluetooth requires Windows to expose the same readable HID report. Batter
 
 ## Updates
 
-The portable build can check GitHub Releases on demand or once a day if enabled. **Include release candidates (RC)** starts on for RC builds and off for stable builds. **View release** opens the download page in your browser. To update, exit the app and extract the entire new ZIP over the old files. Microsoft Store handles updates for the Store build.
+The portable build can check GitHub Releases on demand. To get notified of new versions, enable daily checks on the last step of the welcome guide or in **Settings → Updates**. Daily checks are off by default.
+
+**Include release candidates (RC)** starts on for RC builds and off for stable builds. **View release** opens the download page in your browser. To update, exit the app and extract the entire new ZIP over the old files. Microsoft Store handles updates for the Store build.
 
 ## AirPods limitations
 

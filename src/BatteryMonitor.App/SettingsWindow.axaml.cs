@@ -26,7 +26,6 @@ public partial class SettingsWindow : Window
         Alerts.IsChecked = value.Alerts;
         Threshold.ItemsSource = new[] { "10%", "20%", "30%", "40%", "50%" };
         Threshold.SelectedIndex = value.Threshold / 10 - 1;
-        Automatic.IsChecked = value.AutomaticUpdates;
         IncludeRc.IsChecked = value.IncludeRc;
         PortableUpdates.IsVisible = !preferences.IsStore;
         StoreUpdates.IsVisible = preferences.IsStore;
@@ -40,7 +39,7 @@ public partial class SettingsWindow : Window
         LastKnown.IsCheckedChanged += (_, _) => Save(preferences);
         Alerts.IsCheckedChanged += (_, _) => Save(preferences);
         Threshold.SelectionChanged += (_, _) => Save(preferences);
-        Automatic.IsCheckedChanged += (_, _) => Save(preferences);
+        Automatic.IsCheckedChanged += (_, _) => preferences.SetAutomaticUpdates(Automatic.IsChecked == true);
         IncludeRc.IsCheckedChanged += (_, _) => Save(preferences);
         Check.Click += async (_, _) => await preferences.CheckAsync(manual: true);
         Skip.Click += (_, _) => preferences.Skip();
@@ -96,7 +95,6 @@ public partial class SettingsWindow : Window
             ShowLastKnown = LastKnown.IsChecked == true,
             Alerts = Alerts.IsChecked == true,
             Threshold = (Threshold.SelectedIndex + 1) * 10,
-            AutomaticUpdates = Automatic.IsChecked == true,
             IncludeRc = IncludeRc.IsChecked == true
         });
     }
@@ -116,6 +114,7 @@ public partial class SettingsWindow : Window
         if (preferences.IsStore)
             return;
 
+        Automatic.IsChecked = value.AutomaticUpdates;
         var available = preferences.Available;
         Check.IsEnabled = !preferences.Checking;
         Offer.IsVisible = available != null && !preferences.Checking;
