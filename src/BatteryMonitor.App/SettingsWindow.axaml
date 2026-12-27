@@ -130,7 +130,7 @@
       <Border Classes="group">
         <StackPanel>
           <Grid Classes="row" ColumnDefinitions="34,*,Auto">
-            <Path Classes="glyph" Data="M2,14 V11 A9,9 0 0 1 20,11 V14 M2,12 H6 V19 H4 Q2,19 2,17 Z M20,12 H16 V19 H18 Q20,19 20,17 Z" />
+            <Path Classes="glyph" Data="M9,16 H2 V3 H20 V8 M5,20 H9 M13,13 A4,4 0 0 1 21,13 V17 A4,4 0 0 1 13,17 Z M17,12 V14" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
               <TextBlock Text="Show devices" />
               <TextBlock Classes="hint" x:Name="DeviceHint" />

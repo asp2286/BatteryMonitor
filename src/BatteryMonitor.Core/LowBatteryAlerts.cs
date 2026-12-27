@@ -10,7 +10,7 @@ public sealed class LowBatteryAlerts(int lowBelow = 20)
     private readonly HashSet<(string Device, string Part)> _warned = [];
 
     /// <summary>Returns the low parts to warn about, or an empty list when nothing new became low.</summary>
-    public IReadOnlyList<DevicePart> Update(AirPodsStatus status)
+    public IReadOnlyList<DevicePart> Update(BatteryDevice status)
     {
         bool hasNew = false;
         foreach (var (label, level) in status.Parts)
@@ -19,11 +19,11 @@ public sealed class LowBatteryAlerts(int lowBelow = 20)
                 continue;
 
             if (level.IsCharging || level.Percent >= _resetFrom)
-                _warned.Remove((status.Name, label));
+                _warned.Remove((status.Id, label));
             else if (level.Percent < lowBelow)
-                hasNew |= _warned.Add((status.Name, label));
+                hasNew |= _warned.Add((status.Id, label));
         }
 
-        return hasNew ? [.. status.Parts.Where(p => p.Level?.Percent < lowBelow && _warned.Contains((status.Name, p.Label)))] : [];
+        return hasNew ? [.. status.Parts.Where(p => p.Level?.Percent < lowBelow && _warned.Contains((status.Id, p.Label)))] : [];
     }
 }

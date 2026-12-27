@@ -9,7 +9,8 @@ public class LowBatteryAlertsTests
     private static BatteryLevel Level(int percent, bool charging = false) => new(percent, charging, DateTimeOffset.UnixEpoch);
 
     private string[] Update(BatteryLevel? left, BatteryLevel? right = null, BatteryLevel? @case = null, string name = "Mine") =>
-        [.. _alerts.Update(new AirPodsStatus(name, left, right, @case)).Select(p => p.Label)];
+        [.. _alerts.Update(new BatteryDevice(name, name, "Bluetooth", true,
+            [new("Left", left), new("Right", right), new("Case", @case)])).Select(p => p.Label)];
 
     [Fact]
     public void Warns_once_when_a_level_becomes_low()

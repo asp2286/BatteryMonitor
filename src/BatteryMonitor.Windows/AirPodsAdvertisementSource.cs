@@ -40,9 +40,9 @@ public sealed class AirPodsAdvertisementSource
         {
             _watcher.Start();
         }
-        catch (Exception e) when (e.HResult is ErrorNotReady or ErrorNotConnected)
+        catch (Exception e) when (e.HResult is ErrorNotReady or ErrorNotConnected || e is UnauthorizedAccessException)
         {
-            // Bluetooth is off or missing. The next call tries again.
+            // Bluetooth can be off or blocked while USB receivers still work.
         }
 
         return false;

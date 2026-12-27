@@ -20,7 +20,7 @@ public partial class SettingsWindow : Window
         var value = preferences.Value;
         ThemeChoice.ItemsSource = new[] { "System", "Light", "Dark" };
         ThemeChoice.SelectedIndex = (int)value.Theme;
-        DeviceChoice.ItemsSource = new[] { "All paired devices", "Connected only", "Active devices" };
+        DeviceChoice.ItemsSource = new[] { "All devices", "Connected only", "Active devices" };
         DeviceChoice.SelectedIndex = (int)value.Devices;
         LastKnown.IsChecked = value.ShowLastKnown;
         Alerts.IsChecked = value.Alerts;
@@ -109,7 +109,7 @@ public partial class SettingsWindow : Window
         ThresholdRow.Opacity = value.Alerts ? 1 : 0.55;
         DeviceHint.Text = value.Devices switch
         {
-            DeviceFilter.All => "All AirPods paired with this PC",
+            DeviceFilter.All => "Paired devices and USB receivers",
             DeviceFilter.Connected => "Connected to this PC",
             _ => "Connected or seen in the last 5 minutes"
         };

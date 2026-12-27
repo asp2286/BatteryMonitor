@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using BatteryMonitor.Core;
 
 namespace BatteryMonitor.App;
 
@@ -16,6 +17,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        OpenSettings.Click += (_, _) => SettingsRequested?.Invoke();
         Deactivated += (_, _) =>
         {
             _hiddenAt = Stopwatch.GetTimestamp();
@@ -40,14 +42,25 @@ public partial class MainWindow : Window
 
     public bool WasJustHidden => _hiddenAt != 0 && Stopwatch.GetElapsedTime(_hiddenAt) < JustHidden;
 
-    public void Update(IReadOnlyList<DeviceRow> rows, bool isListening, string? emptyMessage)
+    public event Action? SettingsRequested;
+
+    public void Update(IReadOnlyList<DeviceRow> rows, bool isListening, DeviceFilter filter)
     {
         Devices.ItemsSource = rows;
-        Message.Text = !isListening ? "Bluetooth is off or not available."
-            : rows.Count == 0 ? emptyMessage
-            : rows.All(r => r.Parts.All(p => p.LastSeen is null)) ? "Waiting for AirPods. Open the case near this computer."
-            : null;
-        Message.IsVisible = Message.Text is not null;
+        EmptyState.IsVisible = rows.Count == 0;
+        if (rows.Count > 0)
+            return;
+
+        EmptyTitle.Text = filter switch
+        {
+            DeviceFilter.Connected => "No connected devices",
+            DeviceFilter.Active => "No active devices",
+            _ => "No supported devices found"
+        };
+        Message.Text = !isListening ? "Bluetooth is unavailable. Turn it on or connect a supported USB receiver."
+            : filter == DeviceFilter.Connected ? "Connect a device or change the device filter in Settings."
+            : filter == DeviceFilter.Active ? "Wake a device or select All devices in Settings."
+            : "Pair a supported Bluetooth device or connect a compatible USB receiver.";
     }
 
     private void MoveToCorner()

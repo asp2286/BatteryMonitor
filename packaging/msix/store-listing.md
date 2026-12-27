@@ -4,9 +4,11 @@ Texts to paste into Partner Center. Describe only what the released version does
 
 ## Description
 
-See how much charge your AirPods have left, right from the Windows taskbar.
+Check your wireless devices’ battery levels from the Windows taskbar.
 
-BatteryMonitor sits in the tray and shows the lowest battery level as a number. Click it to see the left earbud, the right earbud and the charging case separately, and whether they are charging. Choose when to receive low battery notifications in Settings.
+BatteryMonitor shows the lowest recent battery level in the tray. Click the number to see each device and how it connects. Choose when to receive low battery notifications in Settings.
+
+Connect Magic Mouse 2 directly over Bluetooth to see its battery percentage. Compatible HID-Relay receivers can also report Magic Mouse battery levels over USB, even when Bluetooth on the PC is off. This requires relay firmware that supports the mouse battery report.
 
 The app reads the battery messages that AirPods broadcast over Bluetooth. It needs no driver and works even when the AirPods are connected to your phone.
 
@@ -23,14 +25,15 @@ BatteryMonitor is not affiliated with or endorsed by Apple Inc. AirPods is a tra
 
 ## Short description
 
-A small tray app that shows the battery level of your AirPods: left, right and case. It warns you when they run low. Free, open source, no ads.
+See battery levels for supported wireless devices in the Windows tray. Get an alert when a battery runs low. Free and open source.
 
 ## Product features
 
-- Lowest battery level always visible in the tray
+- Lowest recent battery level in the tray
+- Magic Mouse 2 battery percentage over Bluetooth or through a compatible HID-Relay receiver
 - Separate levels for the left earbud, right earbud and case
 - Adjustable low battery threshold (20% by default)
-- Show all paired, connected or recently active AirPods
+- Filter by connected or recently active devices
 - Shows what is charging
 - Optional start with Windows
 - Light and dark theme
@@ -47,8 +50,9 @@ A small tray app that shows the battery level of your AirPods: left, right and c
 
 ## Additional system requirements, minimum hardware
 
-- Bluetooth adapter with Bluetooth Low Energy
-- AirPods or AirPods Pro with a charging case, paired with this computer
+- AirPods or AirPods Pro with a charging case, paired with a PC that supports Bluetooth Low Energy, or
+- Magic Mouse 2 connected directly over Bluetooth, or
+- Magic Mouse 2 or USB-C Magic Mouse with a compatible HID-Relay receiver and battery-reporting firmware
 
 ## Copyright and trademark info
 
@@ -72,6 +76,6 @@ On the first manual launch, a three-step guide explains pairing, battery reading
 
 The battery window opens in the bottom right corner of the screen. It closes when you click elsewhere, and the app keeps running in the tray. Look for a gray square with a dash or a colored square with a number, possibly behind the "Show hidden icons" arrow. Click it to open the window again. Right-click it for Show, Settings, Getting started or Exit. Settings includes Start with Windows, device filters, themes and alerts. Getting started reopens the guide.
 
-Without AirPods, the window says "No paired AirPods found". With Bluetooth off, it says "Bluetooth is off or not available". Both are expected.
+When the default filter has no matching devices, the window shows "No active devices" and a Settings button. Bluetooth can be turned off on the PC while a compatible HID-Relay receiver reports a mouse battery over USB.
 
 With AirPods: pair them in Windows Bluetooth settings, start the app and open the case near the computer. The levels should appear within several seconds.

@@ -2,20 +2,21 @@
 
 Effective December 24, 2026
 
-BatteryMonitor is published by INNOVATIVE INFLUENCE TECHNOLOGY, LLC. It shows the battery level of your AirPods on your computer.
+BatteryMonitor is published by INNOVATIVE INFLUENCE TECHNOLOGY, LLC. It shows battery levels for supported wireless devices on your computer.
 
 **Your device details and battery readings stay on your computer.** BatteryMonitor has no account, ads or analytics. The Store build makes no network connections. The portable build contacts GitHub only for update checks that you request or enable.
 
 ## What the app reads
 
 - **Bluetooth battery messages.** AirPods regularly broadcast short messages with their model, battery levels and charging state. The app listens for this one type of message and uses the levels, the time, the signal strength and the temporary Bluetooth address of the sender. It can also receive messages from other people's AirPods nearby. It ignores models that are not paired with your computer.
-- **Your paired Bluetooth devices.** The app asks Windows for the names, addresses, connection states and model numbers of paired devices to find your AirPods and show them by name. It ignores the other devices.
+- **Your paired Bluetooth devices.** The app asks Windows for the names, addresses, connection states and model numbers of paired devices to find your AirPods and show them by name.
+- **Mouse battery reports.** The app uses local device identifiers to find compatible Magic Mouse and HID-Relay interfaces. It requests the battery level and charging status. It does not track mouse movement, clicks or keystrokes.
 
 ## How this data is used and stored
 
 The app uses this data only to show battery levels and low battery notifications. It keeps the data in memory while it runs, and the data is gone when you exit. The app does not write it to a file.
 
-- A low battery notification contains the name of your AirPods and their battery level. Windows keeps it in the notification center until you or Windows remove it.
+- A low battery notification contains the device name and battery level. Windows keeps it in the notification center until you or Windows remove it.
 - If you turn on "Start with Windows", that choice is stored in Windows on your computer.
 - When you close the welcome guide, the app saves an empty file on your computer to remember that you have seen it.
 - Settings are stored locally in `settings.json`, including the time of the last successful update check and which release you skipped or were notified about. No Bluetooth information is stored there.
@@ -31,7 +32,7 @@ Microsoft may collect installation, usage and crash information about apps throu
 
 ## Your choices
 
-- Exit the app or turn off Bluetooth to stop it from reading Bluetooth messages.
+- Exit the app to stop all battery monitoring. Turning off Bluetooth on the PC still allows readings from a USB receiver.
 - Turn off its notifications in Windows notification settings.
 - For the Microsoft Store version, uninstall BatteryMonitor from Windows Settings.
 - For the portable version, turn off "Start with Windows", choose "Exit" from the tray menu and delete the app folder. To remove your preferences and welcome marker, delete `settings.json` and `welcome.seen` in `%LOCALAPPDATA%\BatteryMonitor`.

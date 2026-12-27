@@ -4,33 +4,6 @@ public sealed record PairedAirPods(string Name, ushort ModelId, bool IsConnected
 
 public sealed record AirPodsAdvertisement(ulong Address, int Rssi, DateTimeOffset Timestamp, AirPodsPacket Packet);
 
-public sealed record BatteryLevel(int Percent, bool IsCharging, DateTimeOffset SeenAt)
-{
-    private static readonly TimeSpan FreshFor = TimeSpan.FromMinutes(5);
-
-    public bool IsFresh(DateTimeOffset now) => now - SeenAt < FreshFor;
-}
-
-public readonly record struct DevicePart(string Label, BatteryLevel? Level);
-
-public sealed record AirPodsStatus(string Name, BatteryLevel? Left, BatteryLevel? Right, BatteryLevel? Case)
-{
-    public bool IsConnected { get; init; }
-
-    public bool IsVisible(DeviceFilter filter, DateTimeOffset now) =>
-        filter == DeviceFilter.All || IsConnected ||
-        (filter == DeviceFilter.Active && Parts.Any(p => p.Level?.IsFresh(now) == true));
-
-    public AirPodsStatus FreshOnly(DateTimeOffset now) => this with
-    {
-        Left = Left?.IsFresh(now) == true ? Left : null,
-        Right = Right?.IsFresh(now) == true ? Right : null,
-        Case = Case?.IsFresh(now) == true ? Case : null
-    };
-
-    public IReadOnlyList<DevicePart> Parts => [new("Left", Left), new("Right", Right), new("Case", Case)];
-}
-
 /// <summary>Keeps the last known battery levels of the AirPods paired with this computer.</summary>
 /// <remarks>
 /// Packets carry a random address and no owner, so they are matched to paired AirPods by model ID.
@@ -44,7 +17,7 @@ public sealed class AirPodsTracker
 
     private readonly Dictionary<ushort, Entry> _entries = [];
 
-    public IEnumerable<AirPodsStatus> Devices => _entries.Values.Select(e => e.Status).OrderBy(s => s.Name, StringComparer.CurrentCulture);
+    public IEnumerable<BatteryDevice> Devices => _entries.Values.Select(e => e.Device).OrderBy(s => s.Name, StringComparer.CurrentCulture);
 
     /// <summary>Replaces the list of paired AirPods, keeping the levels of those that are still paired.</summary>
     public void SetPaired(IEnumerable<PairedAirPods> paired)
@@ -62,10 +35,13 @@ public sealed class AirPodsTracker
 
         foreach (var (modelId, group) in groups)
         {
-            if (_entries.TryGetValue(modelId, out var entry))
-                entry.Status = entry.Status with { Name = group.Name, IsConnected = group.Connected };
-            else
-                _entries.Add(modelId, new Entry(new AirPodsStatus(group.Name, null, null, null) { IsConnected = group.Connected }));
+            if (!_entries.TryGetValue(modelId, out var entry))
+            {
+                entry = new Entry(modelId);
+                _entries.Add(modelId, entry);
+            }
+            entry.Name = group.Name;
+            entry.IsConnected = group.Connected;
         }
     }
 
@@ -85,30 +61,28 @@ public sealed class AirPodsTracker
         entry.Address = address;
         entry.Rssi = rssi;
         entry.LastSeen = timestamp;
-        entry.Status = entry.Status with
-        {
-            // A part missing from this packet keeps its last known level and goes stale by itself.
-            Left = Merge(entry.Status.Left, packet.Left, timestamp),
-            Right = Merge(entry.Status.Right, packet.Right, timestamp),
-            Case = Merge(entry.Status.Case, packet.Case, timestamp),
-        };
+        // A missing part keeps its own last reading and timestamp.
+        entry.Left = Merge(entry.Left, packet.Left);
+        entry.Right = Merge(entry.Right, packet.Right);
+        entry.Case = Merge(entry.Case, packet.Case);
         return true;
+
+        BatteryLevel? Merge(BatteryLevel? last, BatteryReading? reading) => reading is { } r
+            ? new BatteryLevel(r.Percent, r.IsCharging, timestamp, RoundedToTens: true)
+            : last;
     }
 
-    /// <summary>The lowest level that is still fresh, or null when there is none.</summary>
-    public int? GetLowestPercent(DateTimeOffset now, DeviceFilter filter = DeviceFilter.All) =>
-        _entries.Values
-            .Where(e => e.Status.IsVisible(filter, now))
-            .SelectMany(e => e.Status.Parts)
-            .Where(part => part.Level?.IsFresh(now) == true)
-            .Min(part => part.Level?.Percent);
-
-    private static BatteryLevel? Merge(BatteryLevel? last, BatteryReading? reading, DateTimeOffset timestamp) =>
-        reading is { } r ? new BatteryLevel(r.Percent, r.IsCharging, timestamp) : last;
-
-    private sealed class Entry(AirPodsStatus status)
+    private sealed class Entry(ushort modelId)
     {
-        public AirPodsStatus Status { get; set; } = status;
+        public string Name { get; set; } = "";
+        public bool IsConnected { get; set; }
+        public BatteryLevel? Left { get; set; }
+        public BatteryLevel? Right { get; set; }
+        public BatteryLevel? Case { get; set; }
+        public BatteryDevice Device => new($"airpods:{modelId:X4}", Name, "Bluetooth", IsConnected,
+            [new("Left", Left), new("Right", Right), new("Case", Case)],
+            "Open the case near this PC to update battery levels.");
+
         public ulong Address { get; set; }
         public int Rssi { get; set; }
         public DateTimeOffset LastSeen { get; set; } = DateTimeOffset.MinValue;

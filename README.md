@@ -7,14 +7,21 @@ A small open-source Windows tray app that shows the battery level of your wirele
 ## Works now
 
 - AirPods battery levels, left, right and case, read from the Bluetooth LE packets they broadcast. No connection or driver is needed
-- Tray icon showing the lowest level, and a compact window listing your paired AirPods
+- Magic Mouse 2 battery percentage over Bluetooth, plus Magic Mouse support through a compatible HID-Relay receiver
+- Tray icon showing the lowest fresh level and a compact window listing devices and their connection types
 - Low battery alerts once per discharge, with a configurable threshold (20% by default)
 - Optional start with Windows and system, light or dark themes
 - Right-click the tray icon and choose **Settings** to change preferences. Changes are saved immediately.
 
 ## Which devices appear?
 
-**Active devices** (default) shows AirPods connected to this PC or seen in the last five minutes. **Connected only** follows the Bluetooth connection to this PC. **All paired devices** also shows inactive pairs. The same filter applies to the tray, tooltip and low battery alerts. Stale readings can be shown in gray, but never count toward the tray minimum or trigger alerts.
+**Active devices** (default) shows devices connected to this PC or seen in the last five minutes. **Connected only** includes direct connections and devices reporting through a receiver. **All devices** also shows inactive paired AirPods. The same filter applies to the tray, tooltip and low battery alerts. Stale readings can be shown in gray, but never count toward the tray minimum or trigger alerts.
+
+## Magic Mouse
+
+HID-Relay needs firmware that exposes the mouse's battery through HID input report `0x90` on collection `FF00:0014`. The receiver works even when Bluetooth on the PC is off. BatteryMonitor checks the report on device changes, when the popup opens, and once a minute. A mouse appears when a reading is available. A zero-filled reply from an empty relay cache is treated as unknown.
+
+Direct Bluetooth requires Windows to expose the same readable HID report. Battery readings have been verified on hardware both through HID-Relay and over a direct Bluetooth connection to Magic Mouse 2 (product ID `0269`). Direct Bluetooth on the USB-C model (product ID `0323`) still needs hardware testing.
 
 ## Updates
 

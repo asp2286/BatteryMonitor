@@ -6,7 +6,6 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using BatteryMonitor.Core;
 using BatteryMonitor.Windows;
-using Windows.Devices.Enumeration;
 
 namespace BatteryMonitor.App;
 
@@ -15,14 +14,14 @@ public partial class App : Application
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(5);
 
     // Everything below is used on the UI thread only.
-    private readonly AirPodsTracker _tracker = new();
+    private readonly AirPodsTracker _airPods = new();
+    private IReadOnlyList<BatteryDevice> _mice = [];
+    private readonly DeviceMonitor<PairedAirPods> _pairedMonitor;
+    private readonly DeviceMonitor<BatteryDevice> _mouseMonitor;
     private readonly Preferences _preferences = new(new SettingsStore(PackageIdentity.SettingsDirectory), PackageIdentity.Exists);
     private AppSettings _applied = new();
     private SettingsWindow? _settings;
     private LowBatteryAlerts _alerts = new();
-    private DeviceWatcher? _watcher;
-    private bool _readingPaired;
-    private bool _reloadPending;
     private bool _exiting;
     private readonly AirPodsAdvertisementSource _source = new();
     private readonly TrayIcon _tray = new();
@@ -31,6 +30,20 @@ public partial class App : Application
     private bool _showWelcome = !WelcomeState.HasSeenGuide;
     private int? _shownPercent;
 
+    public App()
+    {
+        _pairedMonitor = new(PairedAirPodsReader.Watch, PairedAirPodsReader.ReadAsync, devices =>
+        {
+            _airPods.SetPaired(devices);
+            Refresh();
+        });
+        _mouseMonitor = new(MagicMouseReader.Watch, MagicMouseReader.ReadAsync, devices =>
+        {
+            _mice = devices;
+            Refresh();
+        });
+    }
+
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
@@ -38,6 +51,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             _window = new MainWindow();
+            _window.SettingsRequested += ShowSettings;
             _preferences.Changed += ApplyPreferences;
 
             var show = new NativeMenuItem("Show");
@@ -64,32 +78,29 @@ public partial class App : Application
 
             _source.Received += advertisement => Dispatcher.UIThread.Post(() =>
             {
-                if (!_exiting && _tracker.Process(advertisement))
-                {
-                    WarnAboutLowBatteries();
+                if (!_exiting && _airPods.Process(advertisement))
                     Refresh();
-                }
             });
             desktop.Exit += (_, _) =>
             {
                 _exiting = true;
                 _preferences.Changed -= ApplyPreferences;
                 _preferences.Dispose();
-                if (_watcher?.Status is DeviceWatcherStatus.Started or DeviceWatcherStatus.EnumerationCompleted)
-                    _watcher.Stop();
+                _pairedMonitor.Dispose();
+                _mouseMonitor.Dispose();
                 _source.Stop();
                 _tray.Dispose();
             };
 
             // Also resumes listening after Bluetooth is turned back on, and grays out stale levels.
-            DispatcherTimer.Run(() => { Refresh(); return true; }, RefreshInterval);
+            DispatcherTimer.Run(() => { Refresh(); return !_exiting; }, RefreshInterval);
             ApplyPreferences();
-            ReloadPaired();
             // Retry an aborted watcher after Bluetooth is enabled again.
             DispatcherTimer.Run(() =>
             {
-                if (_watcher?.Status is not (DeviceWatcherStatus.Started or DeviceWatcherStatus.EnumerationCompleted))
-                    ReloadPaired();
+                if (!_pairedMonitor.IsWatching)
+                    _pairedMonitor.Reload();
+                _mouseMonitor.Reload();
                 return !_exiting;
             }, TimeSpan.FromMinutes(1));
             if (!_preferences.IsStore)
@@ -100,7 +111,9 @@ public partial class App : Application
                 }, TimeSpan.FromMinutes(1));
 
             ThreadPool.RegisterWaitForSingleObject(Program.ShowRequested, (_, _) => Dispatcher.UIThread.Post(ShowWindow), null, Timeout.Infinite, executeOnlyOnce: false);
-            if (desktop.Args?.Contains(Autostart.Argument) != true)
+            if (desktop.Args?.Contains(Autostart.Argument) == true)
+                ReloadDevices();
+            else
                 ShowWindow();
         }
 
@@ -118,6 +131,7 @@ public partial class App : Application
 
     private void ShowWindow()
     {
+        ReloadDevices();
         if (_showWelcome || _welcome is not null)
         {
             ShowGuide();
@@ -127,7 +141,12 @@ public partial class App : Application
         Refresh();
         _window!.Show();
         _window.Activate();
-        ReloadPaired();
+    }
+
+    private void ReloadDevices()
+    {
+        _pairedMonitor.Reload();
+        _mouseMonitor.Reload();
     }
 
     private void ShowGuide()
@@ -189,54 +208,14 @@ public partial class App : Application
             _alerts = new LowBatteryAlerts(_applied.Threshold);
             _shownPercent = null;
         }
-        if (_applied.Devices != previous.Devices)
-            ReloadPaired();
         Refresh();
     }
 
-    private async void ReloadPaired()
-    {
-        if (_exiting)
-            return;
-        if (_readingPaired)
-        {
-            _reloadPending = true;
-            return;
-        }
-
-        _readingPaired = true;
-        try
-        {
-            var devices = await PairedAirPodsReader.ReadAsync();
-            if (!_exiting)
-            {
-                _tracker.SetPaired(devices);
-                Refresh();
-                if (_watcher?.Status is not (DeviceWatcherStatus.Started or DeviceWatcherStatus.EnumerationCompleted))
-                    _watcher = PairedAirPodsReader.Watch(() => Dispatcher.UIThread.Post(ReloadPaired));
-            }
-        }
-        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Runtime.InteropServices.COMException or InvalidOperationException)
-        {
-            // Bluetooth may become unavailable during enumeration. Keep the last known devices.
-        }
-        finally
-        {
-            _readingPaired = false;
-            if (_reloadPending)
-            {
-                _reloadPending = false;
-                Dispatcher.UIThread.Post(ReloadPaired);
-            }
-        }
-    }
-
-    private void WarnAboutLowBatteries()
+    private void WarnAboutLowBatteries(IEnumerable<BatteryDevice> devices, DateTimeOffset now)
     {
         if (!_applied.Alerts)
             return;
-        var now = DateTimeOffset.Now;
-        foreach (var device in _tracker.Devices.Where(d => d.IsVisible(_applied.Devices, now)))
+        foreach (var device in devices)
         {
             var low = _alerts.Update(device.FreshOnly(now));
             if (low.Count > 0)
@@ -246,21 +225,22 @@ public partial class App : Application
 
     private void Refresh()
     {
+        if (_exiting)
+            return;
         bool isListening = _source.EnsureStarted();
         var now = DateTimeOffset.Now;
-        var rows = _tracker.Devices
+        var devices = _airPods.Devices.Concat(_mice)
             .Where(d => d.IsVisible(_applied.Devices, now))
-            .Select(d => new DeviceRow(_applied.ShowLastKnown ? d : d.FreshOnly(now), now, _applied.Threshold))
+            .OrderBy(d => d.Name, StringComparer.CurrentCulture)
+            .ToList();
+        var rows = devices
+            .Select(d => new DeviceRow(_applied.ShowLastKnown ? d : d.FreshOnly(now), now, _applied.Threshold, isListening))
             .ToList();
 
-        string? message = null;
-        if (rows.Count == 0)
-            message = !_tracker.Devices.Any() ? "No paired AirPods found. Pair them in Windows Bluetooth settings."
-                : _applied.Devices == DeviceFilter.Connected ? "No AirPods connected to this PC."
-                : "No active AirPods. Open the case near this computer.";
-        _window!.Update(rows, isListening, message);
+        _window!.Update(rows, isListening, _applied.Devices);
+        WarnAboutLowBatteries(devices, now);
 
-        var lowest = _tracker.GetLowestPercent(now, _applied.Devices);
+        var lowest = BatteryDevice.LowestPercent(devices, now);
         if (lowest != _shownPercent)
         {
             _tray.Icon = TrayIconRenderer.Render(lowest, _applied.Threshold);

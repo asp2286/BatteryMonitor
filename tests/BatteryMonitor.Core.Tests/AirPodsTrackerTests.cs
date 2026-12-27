@@ -20,7 +20,7 @@ public class AirPodsTrackerTests
         _tracker.SetPaired([new("Mine", Pro)]);
 
         Assert.False(Send(50, model: Gen4));
-        Assert.Null(Assert.Single(_tracker.Devices).Left);
+        Assert.Null(Assert.Single(_tracker.Devices).Parts.Single(p => p.Label == "Left").Level);
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public class AirPodsTrackerTests
         Assert.True(Send(50));
         Assert.True(Send(70, address: 2, model: Gen4));
 
-        Assert.Equal([("A", 70), ("B", 50)], _tracker.Devices.Select(d => (d.Name, d.Left!.Percent)));
+        Assert.Equal([("A", 70), ("B", 50)], _tracker.Devices.Select(d => (d.Name, d.Parts[0].Level!.Percent)));
     }
 
     [Fact]
@@ -63,22 +63,22 @@ public class AirPodsTrackerTests
         Send(40, atSeconds: 60);
 
         var device = Assert.Single(_tracker.Devices);
-        Assert.Equal(new BatteryLevel(20, false, T0), device.Case);
-        Assert.Equal(new BatteryLevel(40, false, T0.AddSeconds(60)), device.Left);
+        Assert.Equal(new BatteryLevel(20, false, T0, true), device.Parts.Single(p => p.Label == "Case").Level);
+        Assert.Equal(new BatteryLevel(40, false, T0.AddSeconds(60), true), device.Parts.Single(p => p.Label == "Left").Level);
     }
 
     [Fact]
     public void Lowest_percent_skips_stale_levels()
     {
         _tracker.SetPaired([new("Mine", Pro)]);
-        Assert.Null(_tracker.GetLowestPercent(T0));
+        Assert.Null(BatteryDevice.LowestPercent(_tracker.Devices, T0));
 
         Send(50, casePercent: 20);
         Send(40, atSeconds: 60);
 
-        Assert.Equal(20, _tracker.GetLowestPercent(T0.AddSeconds(299)));
-        Assert.Equal(40, _tracker.GetLowestPercent(T0.AddSeconds(300)));
-        Assert.Null(_tracker.GetLowestPercent(T0.AddSeconds(360)));
+        Assert.Equal(20, BatteryDevice.LowestPercent(_tracker.Devices, T0.AddSeconds(299)));
+        Assert.Equal(40, BatteryDevice.LowestPercent(_tracker.Devices, T0.AddSeconds(300)));
+        Assert.Null(BatteryDevice.LowestPercent(_tracker.Devices, T0.AddSeconds(360)));
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public class AirPodsTrackerTests
 
         var device = Assert.Single(_tracker.Devices);
         Assert.Equal("New name", device.Name);
-        Assert.Equal(50, device.Left!.Percent);
+        Assert.Equal(50, device.Parts[0].Level!.Percent);
     }
 
     [Fact]

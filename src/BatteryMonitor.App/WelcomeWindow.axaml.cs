@@ -13,10 +13,10 @@ public partial class WelcomeWindow : Window
         InitializeComponent();
         _steps =
         [
-            (Pairing, "Check your AirPods battery",
-                "Pair your AirPods in Windows Bluetooth settings. Then open the case near your PC to see how much charge each earbud and the case have left."),
+            (Pairing, "See your batteries in one place",
+                "Pair a supported device in Windows or plug in HID-Relay. Wake your mouse or open your AirPods case near this PC to check the battery."),
             (Levels, "Read the battery levels",
-                "AirPods report charge in 10% steps. For example, 80%+ means 80–89%. A lightning bolt means charging. Gray numbers show older readings."),
+                "A lightning bolt means charging. Gray numbers show older readings. Some devices report in steps. For AirPods, 80%+ means 80–89%."),
             (Tray, "Find BatteryMonitor in the tray",
                 "The number by the clock shows the lowest charge. Look under the arrow if it’s hidden. Click the number for details. You can adjust low battery alerts in Settings."),
         ];

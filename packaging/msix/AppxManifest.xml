@@ -26,7 +26,7 @@
   <Applications>
     <Application Id="App" Executable="BatteryMonitor.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements DisplayName="BatteryMonitor"
-                          Description="Shows the battery level of your AirPods in the tray"
+                          Description="Shows battery levels for supported wireless devices in the tray"
                           BackgroundColor="transparent"
                           Square150x150Logo="Assets\Square150x150Logo.png"
                           Square44x44Logo="Assets\Square44x44Logo.png" />
