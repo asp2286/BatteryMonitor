@@ -33,7 +33,7 @@ public partial class WelcomeWindow : Window
         _steps =
         [
             (Pairing, "See your batteries in one place",
-                "Pair a supported device in Windows or plug in HID-Relay. Wake your mouse or open your AirPods case near this PC to check the battery."),
+                "Connect a Bluetooth keyboard or mouse, plug in HID-Relay, or open your paired AirPods case nearby. Devices that report battery levels appear here."),
             (Levels, "Read the battery levels",
                 "A lightning bolt means charging. Gray numbers show older readings. Some devices report in steps. For AirPods, 80%+ means 80–89%."),
             (Tray, "Find BatteryMonitor in the tray",

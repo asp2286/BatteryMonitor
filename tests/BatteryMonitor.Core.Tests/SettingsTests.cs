@@ -9,6 +9,26 @@ public sealed class SettingsTests : IDisposable
     public void Dispose() => _dir.Delete(recursive: true);
 
     [Fact]
+    public void Custom_names_and_icons_are_local_to_one_identity_and_can_be_reset()
+    {
+        var device = new BatteryDevice("private-id", "Original name", "Bluetooth LE", true, [],
+            Kind: DeviceKind.Keyboard);
+        var store = new SettingsStore(_dir.FullName);
+        var original = new AppSettings();
+        var edited = original.WithStyle(device.Id, "  Desk  ", DeviceKind.Pen);
+        Assert.True(store.TrySave(edited));
+        var json = File.ReadAllText(Path.Combine(_dir.FullName, "settings.json"));
+        Assert.DoesNotContain(device.Id, json);
+        Assert.DoesNotContain(device.Name, json);
+        var saved = store.Load(false);
+        Assert.Equal(device with { Name = "Desk", Kind = DeviceKind.Pen }, saved.Customize(device));
+        var other = device with { Id = "another" };
+        Assert.Equal(other, saved.Customize(other));
+        Assert.Equal(device, original.Customize(device));
+        Assert.Equal(original, saved.WithStyle(device.Id, " ", DeviceKind.Unknown));
+    }
+
+    [Fact]
     public void Rc_defaults_apply_only_to_a_new_profile_and_network_checks_are_opt_in()
     {
         var store = new SettingsStore(_dir.FullName);

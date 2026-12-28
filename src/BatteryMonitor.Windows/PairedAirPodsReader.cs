@@ -11,6 +11,7 @@ public static partial class PairedAirPodsReader
     private const string AddressProperty = "System.Devices.Aep.DeviceAddress";
     private const string ConnectedProperty = "System.Devices.Aep.IsConnected";
     private const string InstanceIdProperty = "System.Devices.DeviceInstanceId";
+    private const string ContainerProperty = "System.Devices.Aep.ContainerId";
 
     /// <summary>Signal when the paired list or connection state changes, without polling the Bluetooth stack.</summary>
     public static DeviceWatcher Watch(Action changed)
@@ -37,7 +38,7 @@ public static partial class PairedAirPodsReader
     {
         // Arrays, not collection expressions: the WinRT generator does not cover the list type the compiler makes for those.
         var paired = await DeviceInformation.FindAllAsync(
-            BluetoothDevice.GetDeviceSelectorFromPairingState(true), new[] { AddressProperty, ConnectedProperty });
+            BluetoothDevice.GetDeviceSelectorFromPairingState(true), new[] { AddressProperty, ConnectedProperty, ContainerProperty });
         var services = await DeviceInformation.FindAllAsync(
             $"{InstanceIdProperty}:~<\"BTHENUM\\{{\"", new[] { InstanceIdProperty }, DeviceInformationKind.Device);
 
@@ -57,7 +58,8 @@ public static partial class PairedAirPodsReader
                 && AirPodsModels.IsSupported(modelId))
             {
                 result.Add(new PairedAirPods(device.Name, modelId,
-                    device.Properties.TryGetValue(ConnectedProperty, out var connected) && connected is true));
+                    device.Properties.TryGetValue(ConnectedProperty, out var connected) && connected is true,
+                    device.Properties.TryGetValue(ContainerProperty, out var id) ? id as Guid? : null));
             }
         }
 

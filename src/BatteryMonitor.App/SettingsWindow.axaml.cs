@@ -15,8 +15,13 @@ public partial class SettingsWindow : Window
 
     public SettingsWindow() => InitializeComponent();
 
-    public SettingsWindow(Preferences preferences) : this()
+    public SettingsWindow(Preferences preferences, Func<IReadOnlyList<BatteryDevice>>? devices = null) : this()
     {
+        if (devices is not null)
+        {
+            CustomizeRow.IsVisible = true;
+            Customize.Click += async (_, _) => await new DeviceStyleWindow(preferences, devices()).ShowDialog(this);
+        }
         var value = preferences.Value;
         ThemeChoice.ItemsSource = new[] { "System", "Light", "Dark" };
         ThemeChoice.SelectedIndex = (int)value.Theme;

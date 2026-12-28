@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -5,6 +7,7 @@ namespace BatteryMonitor.Core;
 
 public enum AppTheme { System, Light, Dark }
 public enum DeviceFilter { All, Connected, Active }
+public sealed record DeviceStyle(string? Name, DeviceKind Icon);
 
 public sealed record AppSettings(
     AppTheme Theme = AppTheme.System,
@@ -16,8 +19,32 @@ public sealed record AppSettings(
     bool IncludeRc = false,
     DateTimeOffset? LastCheck = null,
     string? NotifiedVersion = null,
-    string? SkippedVersion = null)
+    string? SkippedVersion = null,
+    Dictionary<string, DeviceStyle>? DeviceStyles = null)
 {
+    // Do not persist a Bluetooth address, PnP path or original friendly name.
+    private static string StyleKey(string id) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(id)));
+
+    public DeviceStyle? StyleFor(string id) =>
+        DeviceStyles?.TryGetValue(StyleKey(id), out var style) == true ? style : null;
+
+    public AppSettings WithStyle(string id, string? name, DeviceKind icon)
+    {
+        var styles = DeviceStyles is null ? new Dictionary<string, DeviceStyle>() : new(DeviceStyles);
+        if (string.IsNullOrWhiteSpace(name) && icon == DeviceKind.Unknown)
+            styles.Remove(StyleKey(id));
+        else
+            styles[StyleKey(id)] = new(string.IsNullOrWhiteSpace(name) ? null : name.Trim(), icon);
+        return this with { DeviceStyles = styles.Count == 0 ? null : styles };
+    }
+
+    public BatteryDevice Customize(BatteryDevice device) =>
+        StyleFor(device.Id) is { } style ? device with
+        {
+            Name = style.Name ?? device.Name,
+            Kind = style.Icon == DeviceKind.Unknown ? device.Kind : style.Icon
+        } : device;
+
     public bool CheckDue(DateTimeOffset now) => AutomaticUpdates &&
         (LastCheck is not { } last || last > now || now - last >= TimeSpan.FromDays(1));
 

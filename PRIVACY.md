@@ -1,6 +1,6 @@
 # BatteryMonitor privacy policy
 
-Effective December 24, 2026
+Effective December 28, 2026
 
 BatteryMonitor is published by INNOVATIVE INFLUENCE TECHNOLOGY, LLC. It shows battery levels for supported wireless devices on your computer.
 
@@ -9,17 +9,18 @@ BatteryMonitor is published by INNOVATIVE INFLUENCE TECHNOLOGY, LLC. It shows ba
 ## What the app reads
 
 - **Bluetooth battery messages.** AirPods regularly broadcast short messages with their model, battery levels and charging state. The app listens for this one type of message and uses the levels, the time, the signal strength and the temporary Bluetooth address of the sender. It can also receive messages from other people's AirPods nearby. It ignores models that are not paired with your computer.
-- **Your paired Bluetooth devices.** The app asks Windows for the names, addresses, connection states and model numbers of paired devices to find your AirPods and show them by name.
+- **Your paired Bluetooth devices.** The app uses names, addresses, connection states, local identifiers, hardware IDs and categories from Windows to identify accessories, choose icons and combine readings.
+- **Bluetooth battery levels.** The app reads battery properties from Windows and requests the standard Battery Level characteristic from connected Bluetooth LE devices. Where available it subscribes to battery changes. It does not read keyboard input.
 - **Mouse battery reports.** The app uses local device identifiers to find compatible Magic Mouse and HID-Relay interfaces. It requests the battery level and charging status. It does not track mouse movement, clicks or keystrokes.
 
 ## How this data is used and stored
 
-The app uses this data only to show battery levels and low battery notifications. It keeps the data in memory while it runs, and the data is gone when you exit. The app does not write it to a file.
+The app uses these readings to show battery levels and low battery notifications. Battery readings are held in memory and discarded on exit.
 
 - A low battery notification contains the device name and battery level. Windows keeps it in the notification center until you or Windows remove it.
 - If you turn on "Start with Windows", that choice is stored in Windows on your computer.
 - When you close the welcome guide, the app saves an empty file on your computer to remember that you have seen it.
-- Settings are stored locally in `settings.json`, including the time of the last successful update check and which release you skipped or were notified about. No Bluetooth information is stored there.
+- Settings are stored locally in `settings.json`, including the time of the last successful update check and which release you skipped or were notified about. If you customize a device, the app stores the name you enter, the icon choice and a hash of its local identifier. It does not save raw Bluetooth addresses or a device inventory. Choose **Reset** for that device and save to remove its customization.
 - The portable version also stores its own name in the Windows registry so that Windows can show its notifications.
 
 ## Who receives data

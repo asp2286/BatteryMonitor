@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="BatteryMonitor.App.DeviceStyleWindow" Title="Device names and icons"
+        Width="400" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        Icon="/BatteryMonitor.ico" CanResize="False" CanMaximize="False">
+  <StackPanel Margin="22,16,22,22" Spacing="16">
+    <TextBlock x:Name="Empty" IsVisible="False" TextWrapping="Wrap"
+               Text="Connect a supported device, then reopen this window to customize it." />
+    <StackPanel x:Name="Editor" Spacing="14">
+      <StackPanel Spacing="6">
+        <TextBlock Text="Device" />
+        <ComboBox x:Name="Devices" HorizontalAlignment="Stretch" AutomationProperties.Name="Device" />
+      </StackPanel>
+      <StackPanel Spacing="6">
+        <TextBlock Text="Display name" />
+        <TextBox x:Name="Alias" MaxLength="64" AutomationProperties.Name="Display name" />
+      </StackPanel>
+      <StackPanel Spacing="6">
+        <TextBlock Text="Icon" />
+        <ComboBox x:Name="Icons" HorizontalAlignment="Stretch" AutomationProperties.Name="Icon" />
+      </StackPanel>
+      <TextBlock Text="These changes apply only in BatteryMonitor." Opacity="0.75" TextWrapping="Wrap" />
+    </StackPanel>
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+      <Button x:Name="Reset" Content="Reset" />
+      <Button x:Name="Cancel" Grid.Column="1" Content="Cancel" IsCancel="True" />
+      <Button x:Name="Save" Grid.Column="2" Content="Save" IsDefault="True"
+              Background="#18754C" Foreground="White" FontWeight="SemiBold" Padding="16,6" />
+    </Grid>
+  </StackPanel>
+</Window>

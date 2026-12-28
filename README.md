@@ -37,10 +37,20 @@ AirPods broadcast levels rounded down to 10%, so 89% is shown as "80%+". Levels 
 
 The packets do not say who owns the AirPods. They are matched to your paired AirPods by model, so someone else's AirPods of the same model nearby can be mistaken for yours.
 
-## Planned for the first version
+## In development for 0.4.0
 
-- Bluetooth LE devices that implement the standard Battery Service
-- Bluetooth headsets whose battery level Windows already reports
+The development build reads the standard Bluetooth LE Battery Service on paired, connected devices. It checks for changes via notifications where supported and periodically reads the level directly. For devices with several batteries, generic labels follow the order of the Bluetooth attribute handles.
+
+The app also checks Windows battery properties when a live reading is unavailable. An initial Windows value of unknown age is shown as **Last known**. It can affect the tray and alerts only after a change is observed during that connection.
+
+Open **Settings → Devices → Customize** to change a display name or icon locally. **Reset** restores automatic detection for the selected device. Save to apply the changes.
+
+| Device | Connection | Test result |
+| --- | --- | --- |
+| Keychron B1 Pro | Bluetooth LE | Live battery percentage and automatic keyboard icon verified alongside a Magic Mouse |
+| Keychron B1 Pro | 2.4 GHz USB receiver | No battery reading verified on this connection |
+
+See the [device support roadmap](https://github.com/asp2286/BatteryMonitor/issues/2) for the remaining work.
 
 ## Later
 

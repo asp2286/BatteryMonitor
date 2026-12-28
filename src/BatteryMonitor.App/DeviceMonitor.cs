@@ -65,7 +65,8 @@ internal sealed class DeviceMonitor<T>(
     }
 
     private static bool IsUnavailable(Exception ex) =>
-        ex is UnauthorizedAccessException or COMException or InvalidOperationException or IOException;
+        ex is UnauthorizedAccessException or COMException or InvalidOperationException or IOException
+            or OperationCanceledException or ArgumentException;
 
     public void Dispose()
     {

@@ -39,7 +39,8 @@ public static class MagicMouseReader
     public static async Task<IReadOnlyList<BatteryDevice>> ReadAsync()
     {
         var devices = new List<BatteryDevice>();
-        var collections = await DeviceInformation.FindAllAsync(Selector);
+        const string container = "System.Devices.ContainerId";
+        var collections = await DeviceInformation.FindAllAsync(Selector, new[] { container });
         foreach (var item in collections)
         {
             try
@@ -54,7 +55,9 @@ public static class MagicMouseReader
                 var level = MagicMouseBattery.ParseSnapshot(report.Data.ToArray(), DateTimeOffset.Now);
                 if (level is not null)
                     devices.Add(new BatteryDevice(item.Id, "Magic Mouse", connection, true,
-                        new[] { new DevicePart("Battery", level) }));
+                        new[] { new DevicePart("Battery", level) }, Kind: DeviceKind.Mouse,
+                        ContainerId: hid.VendorId != RelayVendor && item.Properties.TryGetValue(container, out var id)
+                            ? id as Guid? : null));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException
                                        or InvalidOperationException or ArgumentException or OperationCanceledException)

@@ -145,6 +145,12 @@
             </StackPanel>
             <ToggleSwitch Grid.Column="2" x:Name="LastKnown" AutomationProperties.Name="Show last known battery level" />
           </Grid>
+          <Border Classes="line" />
+          <Grid Classes="row" ColumnDefinitions="34,*,Auto" x:Name="CustomizeRow" IsVisible="False">
+            <Path Classes="glyph" Data="M3,15 L15,3 Q16,2 17,3 L19,5 Q20,6 19,7 L7,19 L2,20 Z M13,5 L17,9" />
+            <TextBlock Grid.Column="1" Text="Device names and icons" VerticalAlignment="Center" />
+            <Button Grid.Column="2" x:Name="Customize" Content="Customize…" />
+          </Grid>
         </StackPanel>
       </Border>
       <TextBlock Classes="section" Text="Notifications" />

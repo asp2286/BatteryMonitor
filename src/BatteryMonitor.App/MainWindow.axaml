@@ -28,15 +28,20 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="app:DeviceRow">
             <StackPanel Spacing="8">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="1" Text="{Binding Connection}" Opacity="0.7" FontSize="12" VerticalAlignment="Center" />
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <Path Data="{Binding Icon}" Width="22" Height="22" StrokeThickness="1.5"
+                      Stroke="{DynamicResource SystemControlForegroundBaseHighBrush}"
+                      StrokeLineCap="Round" StrokeJoin="Round"
+                      AutomationProperties.Name="{Binding TypeName}" ToolTip.Tip="{Binding TypeName}" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" ToolTip.Tip="{Binding Name}" />
+                <TextBlock Grid.Column="2" Text="{Binding Connection}" Opacity="0.7" FontSize="12" VerticalAlignment="Center" />
               </Grid>
               <TextBlock Text="{Binding Hint}" IsVisible="{Binding !HasReading}" TextWrapping="Wrap" Opacity="0.8" />
               <ItemsControl ItemsSource="{Binding Parts}" IsVisible="{Binding HasReading}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <UniformGrid Rows="1" ColumnSpacing="12" />
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Columns="{Binding Columns}" ColumnSpacing="12" RowSpacing="8" />
                   </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>

@@ -1,6 +1,6 @@
 namespace BatteryMonitor.Core;
 
-public sealed record PairedAirPods(string Name, ushort ModelId, bool IsConnected = false);
+public sealed record PairedAirPods(string Name, ushort ModelId, bool IsConnected = false, Guid? ContainerId = null);
 
 public sealed record AirPodsAdvertisement(ulong Address, int Rssi, DateTimeOffset Timestamp, AirPodsPacket Packet);
 
@@ -27,7 +27,8 @@ public sealed class AirPodsTracker
             .ToDictionary(g => g.Key, g => new
             {
                 Name = string.Join(" / ", g.Select(d => d.Name).Order(StringComparer.Ordinal)),
-                Connected = g.Any(d => d.IsConnected)
+                Connected = g.Any(d => d.IsConnected),
+                Container = g.Count() == 1 ? g.First().ContainerId : null
             });
 
         foreach (var gone in _entries.Keys.Where(id => !groups.ContainsKey(id)).ToList())
@@ -42,6 +43,7 @@ public sealed class AirPodsTracker
             }
             entry.Name = group.Name;
             entry.IsConnected = group.Connected;
+            entry.ContainerId = group.Container;
         }
     }
 
@@ -76,12 +78,13 @@ public sealed class AirPodsTracker
     {
         public string Name { get; set; } = "";
         public bool IsConnected { get; set; }
+        public Guid? ContainerId { get; set; }
         public BatteryLevel? Left { get; set; }
         public BatteryLevel? Right { get; set; }
         public BatteryLevel? Case { get; set; }
         public BatteryDevice Device => new($"airpods:{modelId:X4}", Name, "Bluetooth", IsConnected,
             [new("Left", Left), new("Right", Right), new("Case", Case)],
-            "Open the case near this PC to update battery levels.");
+            "Open the case near this PC to update battery levels.", DeviceKind.Headphones, ContainerId);
 
         public ulong Address { get; set; }
         public int Rssi { get; set; }

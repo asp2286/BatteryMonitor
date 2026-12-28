@@ -15,9 +15,10 @@ public partial class App : Application
 
     // Everything below is used on the UI thread only.
     private readonly AirPodsTracker _airPods = new();
-    private IReadOnlyList<BatteryDevice> _mice = [];
+    private readonly BatteryCatalog _catalog = new();
+    private readonly BluetoothBatteryReader _bluetooth = new();
     private readonly DeviceMonitor<PairedAirPods> _pairedMonitor;
-    private readonly DeviceMonitor<BatteryDevice> _mouseMonitor;
+    private readonly DeviceMonitor<BatteryDevice>[] _monitors;
     private readonly Preferences _preferences = new(new SettingsStore(PackageIdentity.SettingsDirectory), PackageIdentity.Exists);
     private AppSettings _applied = new();
     private SettingsWindow? _settings;
@@ -35,13 +36,24 @@ public partial class App : Application
         _pairedMonitor = new(PairedAirPodsReader.Watch, PairedAirPodsReader.ReadAsync, devices =>
         {
             _airPods.SetPaired(devices);
-            Refresh();
+            UpdateAirPods();
         });
-        _mouseMonitor = new(MagicMouseReader.Watch, MagicMouseReader.ReadAsync, devices =>
-        {
-            _mice = devices;
-            Refresh();
-        });
+        var bluetooth = new DeviceMonitor<BatteryDevice>(BluetoothBatteryReader.Watch, _bluetooth.ReadAsync,
+            devices => UpdateSource("bluetooth", devices));
+        _bluetooth.LevelChanged += () => Dispatcher.UIThread.Post(bluetooth.Reload);
+        _monitors =
+        [
+            bluetooth,
+            new(MagicMouseReader.Watch, MagicMouseReader.ReadAsync, devices => UpdateSource("mouse", devices))
+        ];
+    }
+
+    private void UpdateAirPods() => UpdateSource("airpods", _airPods.Devices.ToArray());
+
+    private void UpdateSource(string name, IReadOnlyList<BatteryDevice> devices)
+    {
+        _catalog.Replace(name, devices);
+        Refresh();
     }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -79,7 +91,7 @@ public partial class App : Application
             _source.Received += advertisement => Dispatcher.UIThread.Post(() =>
             {
                 if (!_exiting && _airPods.Process(advertisement))
-                    Refresh();
+                    UpdateAirPods();
             });
             desktop.Exit += (_, _) =>
             {
@@ -87,7 +99,9 @@ public partial class App : Application
                 _preferences.Changed -= ApplyPreferences;
                 _preferences.Dispose();
                 _pairedMonitor.Dispose();
-                _mouseMonitor.Dispose();
+                foreach (var monitor in _monitors)
+                    monitor.Dispose();
+                _bluetooth.Dispose();
                 _source.Stop();
                 _tray.Dispose();
             };
@@ -100,7 +114,8 @@ public partial class App : Application
             {
                 if (!_pairedMonitor.IsWatching)
                     _pairedMonitor.Reload();
-                _mouseMonitor.Reload();
+                foreach (var monitor in _monitors)
+                    monitor.Reload();
                 return !_exiting;
             }, TimeSpan.FromMinutes(1));
             if (!_preferences.IsStore)
@@ -146,7 +161,8 @@ public partial class App : Application
     private void ReloadDevices()
     {
         _pairedMonitor.Reload();
-        _mouseMonitor.Reload();
+        foreach (var monitor in _monitors)
+            monitor.Reload();
     }
 
     private void ShowGuide()
@@ -184,7 +200,7 @@ public partial class App : Application
         _window!.Hide();
         if (_settings == null)
         {
-            _settings = new SettingsWindow(_preferences);
+            _settings = new SettingsWindow(_preferences, () => _catalog.Snapshot(DateTimeOffset.Now));
             _settings.Closed += (_, _) => _settings = null;
             _settings.Show();
         }
@@ -229,8 +245,9 @@ public partial class App : Application
             return;
         bool isListening = _source.EnsureStarted();
         var now = DateTimeOffset.Now;
-        var devices = _airPods.Devices.Concat(_mice)
+        var devices = _catalog.Snapshot(now)
             .Where(d => d.IsVisible(_applied.Devices, now))
+            .Select(_applied.Customize)
             .OrderBy(d => d.Name, StringComparer.CurrentCulture)
             .ToList();
         var rows = devices
