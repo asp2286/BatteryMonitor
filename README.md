@@ -41,6 +41,14 @@ The packets do not say who owns the AirPods. They are matched to your paired Air
 
 The development build reads the standard Bluetooth LE Battery Service on paired, connected devices. It checks for changes via notifications where supported and periodically reads the level directly. For devices with several batteries, generic labels follow the order of the Bluetooth attribute handles.
 
+### BLE devices through HID-Relay
+
+Pair a Bluetooth LE keyboard or mouse with a receiver running HID-Relay firmware that supports HRB v1. The app reads the receiver's USB snapshot every five seconds while its BLE collection is available (`2E8A:000A`, usage `FF31:0042`, input report `0x01`, 40 bytes). It also checks when you open the popup or switch USB devices. No Bluetooth connection to the PC is needed. The Classic Magic Mouse report remains separate.
+
+Each of the two BLE connections can expose up to three battery levels. Only valid levels count toward tray percentages and alerts. Stale values are marked as last known. The report identifies a keyboard or mouse by role and provides a temporary connection token. On newer firmware BatteryMonitor reads optional HRI v1 feature reports (`0x02` and `0x03`) and matches them to the same connection before and after each name lookup. It uses the reported product identifiers, manufacturer and model to choose a name. With older firmware the role is still shown. The relay does not expose the peripheral address or BLE charging status. Custom names and icons for these connections last until the connection or app session ends.
+
+### Direct connections and settings
+
 The app also checks Windows battery properties when a live reading is unavailable. An initial Windows value of unknown age is shown as **Last known**. It can affect the tray and alerts only after a change is observed during that connection.
 
 Open **Settings → Devices → Customize** to change a display name or icon locally. **Reset** restores automatic detection for the selected device. Save to apply the changes.
@@ -48,6 +56,7 @@ Open **Settings → Devices → Customize** to change a display name or icon loc
 | Device | Connection | Test result |
 | --- | --- | --- |
 | Keychron B1 Pro | Bluetooth LE | Live battery percentage and automatic keyboard icon verified alongside a Magic Mouse |
+| Keychron B1 Pro | BLE through HID-Relay | Live HRB battery and HRI model identification verified alongside Magic Mouse |
 | Keychron B1 Pro | 2.4 GHz USB receiver | No battery reading verified on this connection |
 
 See the [device support roadmap](https://github.com/asp2286/BatteryMonitor/issues/2) for the remaining work.

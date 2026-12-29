@@ -15,7 +15,7 @@ public sealed class LowBatteryAlerts(int lowBelow = 20)
         bool hasNew = false;
         foreach (var (label, level) in status.Parts)
         {
-            if (level is null)
+            if (level is null || level.LastKnownOnly)
                 continue;
 
             if (level.IsCharging || level.Percent >= _resetFrom)
@@ -24,6 +24,7 @@ public sealed class LowBatteryAlerts(int lowBelow = 20)
                 hasNew |= _warned.Add((status.Id, label));
         }
 
-        return hasNew ? [.. status.Parts.Where(p => p.Level?.Percent < lowBelow && _warned.Contains((status.Id, p.Label)))] : [];
+        return hasNew ? [.. status.Parts.Where(p => p.Level is { LastKnownOnly: false } reading
+            && reading.Percent < lowBelow && _warned.Contains((status.Id, p.Label)))] : [];
     }
 }

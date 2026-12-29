@@ -18,6 +18,8 @@ public partial class App : Application
     private readonly BatteryCatalog _catalog = new();
     private readonly BluetoothBatteryReader _bluetooth = new();
     private readonly DeviceMonitor<PairedAirPods> _pairedMonitor;
+    private readonly RelayBatteryReader _relay = new();
+    private readonly DeviceMonitor<BatteryDevice> _relayMonitor;
     private readonly DeviceMonitor<BatteryDevice>[] _monitors;
     private readonly Preferences _preferences = new(new SettingsStore(PackageIdentity.SettingsDirectory), PackageIdentity.Exists);
     private AppSettings _applied = new();
@@ -41,9 +43,11 @@ public partial class App : Application
         var bluetooth = new DeviceMonitor<BatteryDevice>(BluetoothBatteryReader.Watch, _bluetooth.ReadAsync,
             devices => UpdateSource("bluetooth", devices));
         _bluetooth.LevelChanged += () => Dispatcher.UIThread.Post(bluetooth.Reload);
+        _relayMonitor = new(_relay.Watch, _relay.ReadAsync, devices => UpdateSource("relay", devices));
         _monitors =
         [
             bluetooth,
+            _relayMonitor,
             new(MagicMouseReader.Watch, MagicMouseReader.ReadAsync, devices => UpdateSource("mouse", devices))
         ];
     }
@@ -107,7 +111,14 @@ public partial class App : Application
             };
 
             // Also resumes listening after Bluetooth is turned back on, and grays out stale levels.
-            DispatcherTimer.Run(() => { Refresh(); return !_exiting; }, RefreshInterval);
+            DispatcherTimer.Run(() =>
+            {
+                // HRB changes are available via GET_REPORT only. This reads the receiver's cache.
+                if (_relay.HasReceiver)
+                    _relayMonitor.Reload();
+                Refresh();
+                return !_exiting;
+            }, RefreshInterval);
             ApplyPreferences();
             // Retry an aborted watcher after Bluetooth is enabled again.
             DispatcherTimer.Run(() =>

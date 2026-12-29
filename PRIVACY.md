@@ -11,7 +11,7 @@ BatteryMonitor is published by INNOVATIVE INFLUENCE TECHNOLOGY, LLC. It shows ba
 - **Bluetooth battery messages.** AirPods regularly broadcast short messages with their model, battery levels and charging state. The app listens for this one type of message and uses the levels, the time, the signal strength and the temporary Bluetooth address of the sender. It can also receive messages from other people's AirPods nearby. It ignores models that are not paired with your computer.
 - **Your paired Bluetooth devices.** The app uses names, addresses, connection states, local identifiers, hardware IDs and categories from Windows to identify accessories, choose icons and combine readings.
 - **Bluetooth battery levels.** The app reads battery properties from Windows and requests the standard Battery Level characteristic from connected Bluetooth LE devices. Where available it subscribes to battery changes. It does not read keyboard input.
-- **Mouse battery reports.** The app uses local device identifiers to find compatible Magic Mouse and HID-Relay interfaces. It requests the battery level and charging status. It does not track mouse movement, clicks or keystrokes.
+- **USB and Bluetooth HID battery reports.** The app requests battery and charging information from supported Magic Mouse devices. For Bluetooth LE accessories connected through HID-Relay, the app reads device roles, temporary connection tokens, battery levels and their validity. Newer receivers also provide the manufacturer, model and product identifiers when available. These fields are used to choose display names locally. The relay omits Bluetooth addresses and BLE charging status. The app does not track mouse movement, clicks or keystrokes.
 
 ## How this data is used and stored
 
@@ -20,7 +20,7 @@ The app uses these readings to show battery levels and low battery notifications
 - A low battery notification contains the device name and battery level. Windows keeps it in the notification center until you or Windows remove it.
 - If you turn on "Start with Windows", that choice is stored in Windows on your computer.
 - When you close the welcome guide, the app saves an empty file on your computer to remember that you have seen it.
-- Settings are stored locally in `settings.json`, including the time of the last successful update check and which release you skipped or were notified about. If you customize a device, the app stores the name you enter, the icon choice and a hash of its local identifier. It does not save raw Bluetooth addresses or a device inventory. Choose **Reset** for that device and save to remove its customization.
+- Settings are stored locally in `settings.json`, including the time of the last successful update check and which release you skipped or were notified about. Custom names and icons for BLE devices on HID-Relay are held in memory for the connection only. For other devices the app stores the name you enter, the icon choice and a hash of the local identifier. It does not save raw Bluetooth addresses or a device inventory. Choose **Reset** for that device and save to remove its customization.
 - The portable version also stores its own name in the Windows registry so that Windows can show its notifications.
 
 ## Who receives data

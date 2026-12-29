@@ -8,9 +8,12 @@ namespace BatteryMonitor.App;
 /// <summary>Shared by the tray, Settings and welcome guide. Changes are delivered on the UI thread.</summary>
 public sealed class Preferences : IDisposable
 {
-    public static readonly string VersionText = typeof(App).Assembly
-        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
-    private static readonly ReleaseVersion? Current = ReleaseVersion.Parse(VersionText);
+    private static readonly string Build = typeof(App).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+    private static readonly string Version = Build.Split('+')[0];
+    public static readonly string VersionText = Build.Contains("+HRI", StringComparison.Ordinal)
+        ? $"{Version} · HRI" : Version;
+    private static readonly ReleaseVersion? Current = ReleaseVersion.Parse(Version);
     private readonly SettingsStore _store;
     private readonly HttpClient? _http;
     private CancellationTokenSource? _pending;

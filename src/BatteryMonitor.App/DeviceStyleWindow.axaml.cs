@@ -35,6 +35,9 @@ public partial class DeviceStyleWindow : Window
                 return;
             current = devices[Devices.SelectedIndex];
             var style = pending.GetValueOrDefault(current.Id) ?? preferences.Value.StyleFor(current.Id);
+            StyleHint.Text = RelayBattery.IsSession(current.Id)
+                ? "HID-Relay changes apply only during this connection and end when you exit the app."
+                : "These changes apply only in BatteryMonitor.";
             Alias.PlaceholderText = current.Name;
             Alias.Text = style?.Name;
             Icons.ItemsSource = kinds.Select(k => k == DeviceKind.Unknown

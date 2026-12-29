@@ -19,7 +19,7 @@
         <TextBlock Text="Icon" />
         <ComboBox x:Name="Icons" HorizontalAlignment="Stretch" AutomationProperties.Name="Icon" />
       </StackPanel>
-      <TextBlock Text="These changes apply only in BatteryMonitor." Opacity="0.75" TextWrapping="Wrap" />
+      <TextBlock x:Name="StyleHint" Text="These changes apply only in BatteryMonitor." Opacity="0.75" TextWrapping="Wrap" />
     </StackPanel>
     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
       <Button x:Name="Reset" Content="Reset" />

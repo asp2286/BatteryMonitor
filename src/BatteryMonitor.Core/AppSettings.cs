@@ -25,17 +25,27 @@ public sealed record AppSettings(
     // Do not persist a Bluetooth address, PnP path or original friendly name.
     private static string StyleKey(string id) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(id)));
 
-    public DeviceStyle? StyleFor(string id) =>
-        DeviceStyles?.TryGetValue(StyleKey(id), out var style) == true ? style : null;
+    // HRB has connection tokens only. A new USB session can reuse any token.
+    [JsonIgnore]
+    private Dictionary<string, DeviceStyle>? SessionStyles { get; init; }
+
+    public DeviceStyle? StyleFor(string id) => RelayBattery.IsSession(id)
+        ? SessionStyles?.GetValueOrDefault(id)
+        : DeviceStyles?.GetValueOrDefault(StyleKey(id));
 
     public AppSettings WithStyle(string id, string? name, DeviceKind icon)
     {
-        var styles = DeviceStyles is null ? new Dictionary<string, DeviceStyle>() : new(DeviceStyles);
+        bool session = RelayBattery.IsSession(id);
+        var previous = session ? SessionStyles : DeviceStyles;
+        var styles = previous is null ? new Dictionary<string, DeviceStyle>() : new(previous);
+        string key = session ? id : StyleKey(id);
         if (string.IsNullOrWhiteSpace(name) && icon == DeviceKind.Unknown)
-            styles.Remove(StyleKey(id));
+            styles.Remove(key);
         else
-            styles[StyleKey(id)] = new(string.IsNullOrWhiteSpace(name) ? null : name.Trim(), icon);
-        return this with { DeviceStyles = styles.Count == 0 ? null : styles };
+            styles[key] = new(string.IsNullOrWhiteSpace(name) ? null : name.Trim(), icon);
+        return session
+            ? this with { SessionStyles = styles.Count == 0 ? null : styles }
+            : this with { DeviceStyles = styles.Count == 0 ? null : styles };
     }
 
     public BatteryDevice Customize(BatteryDevice device) =>

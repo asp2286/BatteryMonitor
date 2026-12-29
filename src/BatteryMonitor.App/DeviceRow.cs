@@ -49,7 +49,9 @@ public sealed class BatteryPart(string label, BatteryLevel? level, DateTimeOffse
 {
     private readonly bool _isFresh = level?.IsFresh(now) ?? false;
 
-    public string Label => level is not null && !_isFresh && label == "Battery" ? "Last known" : label;
+    public string Label => level is not null && !_isFresh
+        ? label == "Battery" ? "Last known" : $"{label} (last known)"
+        : label;
 
     public string Text => level?.DisplayText ?? "–";
 
@@ -61,6 +63,6 @@ public sealed class BatteryPart(string label, BatteryLevel? level, DateTimeOffse
 
     public double Opacity => _isFresh ? 1 : 0.65;
 
-    public string? LastSeen => level is null ? null : level.LastKnownOnly ? "Windows cached value · measurement time unknown"
+    public string? LastSeen => level is null ? null : level.LastKnownOnly ? "Last known value · measurement time unknown"
         : $"Last seen {level.SeenAt.LocalDateTime:g}";
 }
