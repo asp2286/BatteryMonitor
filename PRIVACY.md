@@ -1,10 +1,10 @@
 # BatteryMonitor privacy policy
 
-Effective December 28, 2026
+Effective December 30, 2026
 
 BatteryMonitor is published by INNOVATIVE INFLUENCE TECHNOLOGY, LLC. It shows battery levels for supported wireless devices on your computer.
 
-**Your device details and battery readings stay on your computer.** BatteryMonitor has no account, ads or analytics. The Store build makes no network connections. The portable build contacts GitHub only for update checks that you request or enable.
+**BatteryMonitor does not transmit your device details or battery readings.** BatteryMonitor has no account, ads or analytics. The Store build makes no network connections. The portable build contacts GitHub only for update checks that you request or enable.
 
 ## What the app reads
 
@@ -22,6 +22,14 @@ The app uses these readings to show battery levels and low battery notifications
 - When you close the welcome guide, the app saves an empty file on your computer to remember that you have seen it.
 - Settings are stored locally in `settings.json`, including the time of the last successful update check and which release you skipped or were notified about. Custom names and icons for BLE devices on HID-Relay are held in memory for the connection only. For other devices the app stores the name you enter, the icon choice and a hash of the local identifier. It does not save raw Bluetooth addresses or a device inventory. Choose **Reset** for that device and save to remove its customization.
 - The portable version also stores its own name in the Windows registry so that Windows can show its notifications.
+
+## Optional device diagnostics
+
+Opening **Device diagnostics** lets you preview a local report for one device. The selector can show names of connected devices even when a battery reading is unavailable. The report includes app and Windows versions, device type, connection, sources checked, results, battery readings, precision and observation age. You can include public vendor and product IDs when available. This option starts off.
+
+The report omits device names, account names, addresses, serial numbers, hardware paths, input events, raw packets and other devices. BatteryMonitor does not keep a diagnostic log, save the report to disk or upload it.
+
+**Copy report** places the preview text on the system clipboard. Clipboard history or sync may retain it or share it across your devices, depending on your Windows settings. **Device form** opens GitHub without attaching the report. If you choose to paste it into an issue and submit it, that information becomes public.
 
 ## Who receives data
 

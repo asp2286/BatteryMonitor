@@ -35,6 +35,7 @@ public class RelaySessionTests
             var device = Assert.Single(await ReadOnce());
             Assert.Equal("Keychron B1 Pro", device.Name);
             Assert.Equal(55, device.Parts[0].Level?.Percent);
+            Assert.Equal("SIG:3434:0711", device.Diagnostics?.Product?.Key);
         }
         Assert.Equal(1, requests);
         Assert.Empty(reports);
@@ -52,6 +53,7 @@ public class RelaySessionTests
         var device = Assert.Single(result);
         Assert.Equal("BLE keyboard", device.Name);
         Assert.Equal(77, device.Parts[0].Level?.Percent);
+        Assert.Null(device.Diagnostics?.Product);
     }
 
     [Fact]

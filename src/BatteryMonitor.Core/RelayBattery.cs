@@ -20,8 +20,11 @@ public static class RelayBattery
         ? BinaryPrimitives.ReadUInt32LittleEndian(report[(8 + slot * SlotSize)..]) : 0;
 
     public static IReadOnlyList<BatteryDevice> ParseSnapshot(
-        ReadOnlySpan<byte> report, string receiver, DateTimeOffset now,
-        string? firstName = null, string? secondName = null)
+        ReadOnlySpan<byte> report, string receiver, DateTimeOffset now) =>
+        ParseSession(report, receiver, now, null);
+
+    internal static IReadOnlyList<BatteryDevice> ParseSession(
+        ReadOnlySpan<byte> report, string receiver, DateTimeOffset now, RelayIdentity[]? slots)
     {
         if (!HasHeader(report))
             return [];
@@ -47,8 +50,6 @@ public static class RelayBattery
                 slot[(8 + count * 2)..].ContainsAnyExcept((byte)0))
                 return [];
             previousToken = token;
-            if (service != ServiceFound)
-                continue;
 
             var parts = new DevicePart[count];
             bool waiting = false;
@@ -65,7 +66,8 @@ public static class RelayBattery
                 parts[i] = new DevicePart(count == 1 ? "Battery" : $"Battery {i + 1}", level);
             }
 
-            if (!waiting && parts.All(p => p.Level is null))
+            bool hidden = !waiting && parts.All(p => p.Level is null);
+            if (hidden && slots == null)
                 continue;
 
             var (kind, name) = role switch
@@ -74,10 +76,25 @@ public static class RelayBattery
                 2 => (DeviceKind.Mouse, "BLE mouse"),
                 _ => (DeviceKind.Unknown, "BLE device")
             };
-            name = (offset == 8 ? firstName : secondName) ?? name;
+            var identity = slots?[(offset - 8) / SlotSize] ?? default;
+            var status = service switch
+            {
+                1 => CheckResult.Pending,
+                2 => CheckResult.NoService,
+                4 => CheckResult.Failed,
+                _ when waiting && parts.All(p => p.Level == null) => CheckResult.Pending,
+                _ => DeviceDiagnostics.ResultOf(parts, now)
+            };
+            var checks = new List<SourceCheck> { new(BatterySource.RelayBattery, status) };
+            if (slots != null)
+                checks.Add(new(BatterySource.RelayIdentity, identity.Token == token ? identity.Status : CheckResult.Pending));
+            name = identity.Name ?? name;
             // A token belongs to this connection only. The USB container is shared with the mouse.
             devices.Add(new BatteryDevice($"relay-ble:{receiver}:{token:x8}", name, "HID-Relay", true, parts,
-                waiting ? "Waiting for a battery reading." : "No current battery reading.", kind));
+                waiting ? "Waiting for a battery reading." : "No current battery reading.", kind)
+            {
+                Diagnostics = new(DeviceTransport.BleRelay, checks.ToArray(), identity.Product, hidden)
+            });
         }
 
         if (devices.Count == 2 && devices[0].Name == devices[1].Name)

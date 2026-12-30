@@ -1,0 +1,27 @@
+name: Check compatibility table
+
+on:
+  push:
+    paths:
+      - docs/devices.json
+      - docs/compatibility.md
+      - tools/compatibility.py
+      - .github/workflows/compatibility.yml
+  pull_request:
+    paths:
+      - docs/devices.json
+      - docs/compatibility.md
+      - tools/compatibility.py
+      - .github/workflows/compatibility.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tools/compatibility.py --check

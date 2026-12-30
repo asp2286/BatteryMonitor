@@ -87,6 +87,7 @@ public sealed partial class BluetoothBatteryReader : IDisposable
         timeout.CancelAfter(TimeSpan.FromSeconds(6));
         Guid? container = Property(endpoint, Container) as Guid?;
         IReadOnlyList<DevicePart> parts = [];
+        var checks = new List<SourceCheck>();
         if (isLe)
         {
             if (!_sessions.TryGetValue(endpoint.Id, out var session))
@@ -94,9 +95,12 @@ public sealed partial class BluetoothBatteryReader : IDisposable
             try
             {
                 parts = await session.ReadAsync(endpoint.Id, timeout.Token);
+                checks.Add(new(BatterySource.BleBatteryService, session.Failure ??
+                    DeviceDiagnostics.ResultOf(parts, DateTimeOffset.Now)));
             }
             catch (Exception ex) when (Unavailable(ex))
             {
+                checks.Add(new(BatterySource.BleBatteryService, Failure(ex)));
                 session.Dispose();
                 _sessions.TryRemove(endpoint.Id, out _);
             }
@@ -115,6 +119,7 @@ public sealed partial class BluetoothBatteryReader : IDisposable
 
             // Windows can retain an unchanged percentage long after disconnection.
             // Only a change observed during this connection establishes freshness.
+            var windowsResult = CheckResult.NoReading;
             if (!live && WindowsPercent(endpoint, nodes) is int percent)
             {
                 _windows.TryGetValue(endpoint.Id, out var previous);
@@ -122,17 +127,22 @@ public sealed partial class BluetoothBatteryReader : IDisposable
                 if (BluetoothBattery.ObserveWindows(percent, previous, now) is { } observed)
                 {
                     _windows[endpoint.Id] = observed;
+                    windowsResult = observed.IsFresh(now) ? CheckResult.Observed : CheckResult.LastKnown;
                     if (parts.All(p => p.Level is null) || observed.IsFresh(now))
                         parts = new[] { new DevicePart("Battery", observed) };
                 }
             }
+            if (!live)
+                checks.Add(new(BatterySource.WindowsProperties, windowsResult));
         }
 
-        if (parts.Count == 0)
-            return null;
         var connection = isLe ? "Bluetooth LE" : "Bluetooth";
         return new BatteryDevice(endpoint.Id, string.IsNullOrWhiteSpace(endpoint.Name) ? "Bluetooth device" : endpoint.Name,
-            connection, true, parts, Kind: kind, ContainerId: container);
+            connection, true, parts, Kind: kind, ContainerId: container)
+        {
+            Diagnostics = new(isLe ? DeviceTransport.BluetoothLe : DeviceTransport.Bluetooth,
+                checks.ToArray(), DiagnosticsOnly: parts.Count == 0)
+        };
     }
 
     private static object? Property(DeviceInformation device, string name) =>
@@ -163,6 +173,13 @@ public sealed partial class BluetoothBatteryReader : IDisposable
             return [];
         }
     }
+
+    internal static CheckResult Failure(Exception ex) => ex switch
+    {
+        OperationCanceledException => CheckResult.TimedOut,
+        UnauthorizedAccessException => CheckResult.Denied,
+        _ => CheckResult.Failed
+    };
 
     internal static bool Unavailable(Exception ex) => ex is UnauthorizedAccessException or COMException
         or InvalidOperationException or IOException or ArgumentException or OperationCanceledException;

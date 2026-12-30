@@ -10,9 +10,10 @@ public sealed class Preferences : IDisposable
 {
     private static readonly string Build = typeof(App).Assembly
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
-    private static readonly string Version = Build.Split('+')[0];
+    internal static readonly string Version = Build.Split('+')[0];
     public static readonly string VersionText = Build.Contains("+HRI", StringComparison.Ordinal)
-        ? $"{Version} · HRI" : Version;
+        ? $"{Version} · HRI" : Build.Contains("+Diagnostics", StringComparison.Ordinal)
+            ? $"{Version} · Diagnostics" : Version;
     private static readonly ReleaseVersion? Current = ReleaseVersion.Parse(Version);
     private readonly SettingsStore _store;
     private readonly HttpClient? _http;

@@ -1,0 +1,109 @@
+[
+  {
+    "model": "Keychron B1 Pro",
+    "revision": "B1P-K8-RU",
+    "product": "SIG:3434:0711",
+    "checks": [
+      {
+        "connection": "Bluetooth LE",
+        "status": "Verified",
+        "precision": "1%",
+        "charging": "Unknown",
+        "os": "Windows 11",
+        "version": "0.4.0-rc.1",
+        "lastTest": "2026-12-28",
+        "evidence": "Battery Service and keyboard icon verified alongside Magic Mouse."
+      },
+      {
+        "connection": "BLE via HID-Relay",
+        "status": "Verified",
+        "precision": "1%",
+        "charging": "Unavailable",
+        "os": "Windows 11",
+        "version": "0.4.0-rc.2",
+        "lastTest": "2026-12-29",
+        "evidence": "Live HRB reading and HRI model matched the direct Bluetooth device."
+      },
+      {
+        "connection": "2.4 GHz receiver",
+        "status": "Unsupported",
+        "precision": "—",
+        "charging": "—",
+        "os": "Windows 11",
+        "version": "0.4.0-rc.1",
+        "lastTest": "2026-12-28",
+        "evidence": "Receiver USB:3434:D027 exposed no standard battery field, directly or through a KVM. No supported vendor query."
+      }
+    ]
+  },
+  {
+    "model": "Apple Magic Mouse 2",
+    "revision": "Lightning",
+    "product": "USB:05AC:0269",
+    "checks": [
+      {
+        "connection": "Bluetooth",
+        "status": "Verified",
+        "precision": "1%",
+        "charging": "Unknown",
+        "os": "Windows",
+        "version": "0.3.0",
+        "lastTest": "—",
+        "evidence": "Live HID report 0x90 verified on product 0269."
+      },
+      {
+        "connection": "HID-Relay",
+        "status": "Verified",
+        "precision": "1%",
+        "charging": "Yes",
+        "os": "Windows 11",
+        "version": "0.4.0-rc.2",
+        "lastTest": "2026-12-29",
+        "evidence": "Battery and charging flag observed. A zero-filled receiver cache is ambiguous."
+      }
+    ]
+  },
+  {
+    "model": "Apple Magic Mouse",
+    "revision": "USB-C",
+    "product": "USB:05AC:0323",
+    "checks": [
+      {
+        "connection": "Bluetooth",
+        "status": "Untested",
+        "precision": "—",
+        "charging": "Unknown",
+        "os": "Windows",
+        "version": "—",
+        "lastTest": "—",
+        "evidence": "Direct connection needs a hardware check in #10."
+      },
+      {
+        "connection": "HID-Relay",
+        "status": "Untested",
+        "precision": "—",
+        "charging": "Unknown",
+        "os": "Windows",
+        "version": "—",
+        "lastTest": "—",
+        "evidence": "Battery reporting needs independent confirmation."
+      }
+    ]
+  },
+  {
+    "model": "Apple AirPods Pro",
+    "revision": "Generation unrecorded",
+    "checks": [
+      {
+        "connection": "BLE advertisements",
+        "status": "Partial",
+        "precision": "10% bands",
+        "charging": "Per part when reported",
+        "os": "Windows 11",
+        "version": "0.4.0-rc.1",
+        "lastTest": "2026-12-29",
+        "evidence": "Right earbud observed. Other parts can be absent. Same-model pairs can be confused."
+      }
+    ]
+  }
+]

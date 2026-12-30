@@ -50,14 +50,29 @@ public static class MagicMouseReader
                 if (hid is null)
                     continue;
 
-                string connection = hid.VendorId == RelayVendor ? "HID-Relay" : "Bluetooth";
-                var report = await hid.GetInputReportAsync(MagicMouseBattery.ReportId).AsTask(timeout.Token);
-                var level = MagicMouseBattery.ParseSnapshot(report.Data.ToArray(), DateTimeOffset.Now);
-                if (level is not null)
-                    devices.Add(new BatteryDevice(item.Id, "Magic Mouse", connection, true,
-                        new[] { new DevicePart("Battery", level) }, Kind: DeviceKind.Mouse,
-                        ContainerId: hid.VendorId != RelayVendor && item.Properties.TryGetValue(container, out var id)
-                            ? id as Guid? : null));
+                bool relay = hid.VendorId == RelayVendor;
+                string connection = relay ? "HID-Relay" : "Bluetooth";
+                BatteryLevel? level = null;
+                CheckResult status;
+                try
+                {
+                    var report = await hid.GetInputReportAsync(MagicMouseBattery.ReportId).AsTask(timeout.Token);
+                    level = MagicMouseBattery.ParseSnapshot(report.Data.ToArray(), DateTimeOffset.Now);
+                    status = level is null ? CheckResult.NoReading : CheckResult.Observed;
+                }
+                catch (Exception ex) when (BluetoothBatteryReader.Unavailable(ex))
+                {
+                    status = BluetoothBatteryReader.Failure(ex);
+                }
+                ProductId? product = relay ? null : new((byte)(hid.VendorId == 0x004C ? 1 : 2), hid.VendorId, hid.ProductId);
+                devices.Add(new BatteryDevice(item.Id, "Magic Mouse", connection, true,
+                    new[] { new DevicePart("Battery", level) }, Kind: DeviceKind.Mouse,
+                    ContainerId: !relay && item.Properties.TryGetValue(container, out var id) ? id as Guid? : null)
+                {
+                    Diagnostics = new(relay ? DeviceTransport.HidRelay : DeviceTransport.Bluetooth,
+                        [new(BatterySource.MouseHid, status)],
+                        product, DiagnosticsOnly: level == null)
+                });
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException
                                        or InvalidOperationException or ArgumentException or OperationCanceledException)

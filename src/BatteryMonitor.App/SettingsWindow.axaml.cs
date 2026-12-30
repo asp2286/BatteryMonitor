@@ -15,12 +15,18 @@ public partial class SettingsWindow : Window
 
     public SettingsWindow() => InitializeComponent();
 
-    public SettingsWindow(Preferences preferences, Func<IReadOnlyList<BatteryDevice>>? devices = null) : this()
+    public SettingsWindow(Preferences preferences, Func<IReadOnlyList<BatteryDevice>>? devices = null,
+        Func<IReadOnlyList<BatteryDevice>>? diagnostics = null) : this()
     {
         if (devices is not null)
         {
             CustomizeRow.IsVisible = true;
             Customize.Click += async (_, _) => await new DeviceStyleWindow(preferences, devices()).ShowDialog(this);
+        }
+        if (diagnostics != null)
+        {
+            DiagnosticsRow.IsVisible = true;
+            Diagnostics.Click += async (_, _) => await new DiagnosticsWindow(diagnostics).ShowDialog(this);
         }
         var value = preferences.Value;
         ThemeChoice.ItemsSource = new[] { "System", "Light", "Dark" };

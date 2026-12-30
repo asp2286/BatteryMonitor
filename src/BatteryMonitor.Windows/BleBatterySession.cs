@@ -13,6 +13,7 @@ internal sealed partial class BleBatterySession(Action changed) : IDisposable
     private readonly List<Cell> _cells = [];
     private BluetoothLEDevice? _device;
     private DateTimeOffset _nextRead;
+    public CheckResult? Failure { get; private set; }
 
     public async Task<IReadOnlyList<DevicePart>> ReadAsync(string endpoint, CancellationToken token)
     {
@@ -23,6 +24,7 @@ internal sealed partial class BleBatterySession(Action changed) : IDisposable
         {
             // Notifications update immediately. Periodic reads also keep an unchanged
             // level fresh, without polling every time the popup opens.
+            Failure = null;
             _nextRead = DateTimeOffset.UtcNow.AddMinutes(1);
             try
             {
@@ -36,11 +38,16 @@ internal sealed partial class BleBatterySession(Action changed) : IDisposable
                 }
 
                 foreach (var cell in _cells)
-                    await cell.RefreshAsync(token);
+                {
+                    var status = await cell.RefreshAsync(token);
+                    if (status != GattCommunicationStatus.Success)
+                        Failure = ReadError(status);
+                }
                 _nextRead = DateTimeOffset.UtcNow.AddMinutes(2);
             }
             catch (Exception ex) when (BluetoothBatteryReader.Unavailable(ex))
             {
+                Failure = BluetoothBatteryReader.Failure(ex);
                 CloseHandles();
             }
         }
@@ -49,6 +56,9 @@ internal sealed partial class BleBatterySession(Action changed) : IDisposable
             new DevicePart(_cells.Count == 1 ? "Battery" : $"Battery {i + 1}", cell.Level)).ToArray();
     }
 
+    private static CheckResult ReadError(GattCommunicationStatus status) =>
+        status == GattCommunicationStatus.AccessDenied ? CheckResult.Denied : CheckResult.Failed;
+
     private async Task DiscoverAsync(string endpoint, CancellationToken token)
     {
         _device = await BluetoothLEDevice.FromIdAsync(endpoint).AsTask(token);
@@ -56,10 +66,22 @@ internal sealed partial class BleBatterySession(Action changed) : IDisposable
             return;
 
         var services = await _device.GetGattServicesForUuidAsync(GattServiceUuids.Battery).AsTask(token);
+        if (services.Status != GattCommunicationStatus.Success)
+        {
+            Failure = ReadError(services.Status);
+            return;
+        }
+        if (services.Services.Count == 0)
+            Failure = CheckResult.NoService;
         _services.AddRange(services.Services);
         foreach (var service in _services)
         {
             var result = await service.GetCharacteristicsForUuidAsync(GattCharacteristicUuids.BatteryLevel).AsTask(token);
+            if (result.Status != GattCommunicationStatus.Success)
+            {
+                Failure = ReadError(result.Status);
+                continue;
+            }
             foreach (var characteristic in result.Characteristics)
             {
                 if (!characteristic.CharacteristicProperties.HasFlag(GattCharacteristicProperties.Read))
@@ -130,12 +152,13 @@ internal sealed partial class BleBatterySession(Action changed) : IDisposable
             }
         }
 
-        public async Task RefreshAsync(CancellationToken token)
+        public async Task<GattCommunicationStatus> RefreshAsync(CancellationToken token)
         {
             var before = _level;
             var result = await characteristic.ReadValueAsync(BluetoothCacheMode.Uncached).AsTask(token);
             if (result.Status == GattCommunicationStatus.Success && Parse(result.Value) is { } value)
                 Interlocked.CompareExchange(ref _level, value, before);
+            return result.Status;
         }
 
         public void Dispose()

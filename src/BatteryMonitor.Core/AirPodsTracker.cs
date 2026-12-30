@@ -84,7 +84,12 @@ public sealed class AirPodsTracker
         public BatteryLevel? Case { get; set; }
         public BatteryDevice Device => new($"airpods:{modelId:X4}", Name, "Bluetooth", IsConnected,
             [new("Left", Left), new("Right", Right), new("Case", Case)],
-            "Open the case near this PC to update battery levels.", DeviceKind.Headphones, ContainerId);
+            "Open the case near this PC to update battery levels.", DeviceKind.Headphones, ContainerId)
+        {
+            Diagnostics = new(DeviceTransport.BleAdvertisement,
+                [new(BatterySource.AirPods, Left is null && Right is null && Case is null
+                    ? CheckResult.NoReading : CheckResult.Observed)])
+        };
 
         public ulong Address { get; set; }
         public int Rssi { get; set; }

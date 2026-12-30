@@ -5,4 +5,8 @@
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="../../docs/devices.json" LogicalName="BatteryMonitor.devices.json" />
+  </ItemGroup>
+
 </Project>

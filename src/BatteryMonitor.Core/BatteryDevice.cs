@@ -20,6 +20,8 @@ public sealed record BatteryDevice(
     string Id, string Name, string Connection, bool IsConnected, IReadOnlyList<DevicePart> Parts,
     string? WaitingHint = null, DeviceKind Kind = DeviceKind.Unknown, Guid? ContainerId = null)
 {
+    public DeviceDiagnostics? Diagnostics { get; init; }
+
     public bool IsVisible(DeviceFilter filter, DateTimeOffset now) =>
         filter == DeviceFilter.All || IsConnected ||
         (filter == DeviceFilter.Active && Parts.Any(p => p.Level?.IsFresh(now) == true));

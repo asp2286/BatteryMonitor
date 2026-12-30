@@ -151,6 +151,17 @@
             <TextBlock Grid.Column="1" Text="Device names and icons" VerticalAlignment="Center" />
             <Button Grid.Column="2" x:Name="Customize" Content="Customize…" />
           </Grid>
+          <StackPanel x:Name="DiagnosticsRow" IsVisible="False">
+            <Border Classes="line" />
+            <Grid Classes="row" ColumnDefinitions="34,*,Auto">
+              <Path Classes="glyph" Data="M2,11 H6 L9,3 L13,19 L16,11 H20" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="Device diagnostics" />
+                <TextBlock Classes="hint" Text="Preview a private report for one device" />
+              </StackPanel>
+              <Button Grid.Column="2" x:Name="Diagnostics" Content="Preview…" AutomationProperties.Name="Preview device diagnostics" />
+            </Grid>
+          </StackPanel>
         </StackPanel>
       </Border>
       <TextBlock Classes="section" Text="Notifications" />

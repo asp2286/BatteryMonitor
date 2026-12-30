@@ -53,13 +53,13 @@ The app also checks Windows battery properties when a live reading is unavailabl
 
 Open **Settings → Devices → Customize** to change a display name or icon locally. **Reset** restores automatic detection for the selected device. Save to apply the changes.
 
-| Device | Connection | Test result |
-| --- | --- | --- |
-| Keychron B1 Pro | Bluetooth LE | Live battery percentage and automatic keyboard icon verified alongside a Magic Mouse |
-| Keychron B1 Pro | BLE through HID-Relay | Live HRB battery and HRI model identification verified alongside Magic Mouse |
-| Keychron B1 Pro | 2.4 GHz USB receiver | No battery reading verified on this connection |
+### Check a device or report a problem
 
-See the [device support roadmap](https://github.com/asp2286/BatteryMonitor/issues/2) for the remaining work.
+See the [compatibility table](docs/compatibility.md) for results by model, connection and app version. For example, the Keychron B1 Pro reports battery levels over Bluetooth LE and through HID-Relay. Its own 2.4 GHz receiver has no supported battery reading yet.
+
+In development builds with **Settings → Devices → Device diagnostics**, choose **Preview…** and select a device. **Refresh** updates the snapshot. Review the text before choosing **Copy report**. Product IDs are optional. BatteryMonitor does not upload the report.
+
+[Request or confirm a device](https://github.com/asp2286/BatteryMonitor/issues/new?template=device.yml) · [Sample report](docs/device-report.md) · [Device support roadmap](https://github.com/asp2286/BatteryMonitor/issues/2)
 
 ## Later
 
@@ -84,7 +84,7 @@ This also needs the Visual Studio C++ build tools. If the linker step fails beca
 
 ## Privacy
 
-Battery readings and device details stay on your computer. Only the portable build offers optional update checks through GitHub. See the [privacy policy](PRIVACY.md).
+BatteryMonitor does not transmit device details or battery readings. Only the portable build offers optional update checks through GitHub. See the [privacy policy](PRIVACY.md).
 
 ## License
 

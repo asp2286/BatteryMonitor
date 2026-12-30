@@ -1,0 +1,83 @@
+name: Device request or compatibility check
+description: Request support, confirm a reading or report a problem for one model and connection.
+title: "[Device] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use one report per model and connection. Check the [compatibility table](https://github.com/asp2286/BatteryMonitor/blob/main/docs/compatibility.md) and [sample report](https://github.com/asp2286/BatteryMonitor/blob/main/docs/device-report.md).
+        **This issue is public.** Omit serial numbers, MAC and Bluetooth addresses, account names, personal device names, raw device paths, screenshots of your device list, packets and raw logs.
+  - type: dropdown
+    id: intent
+    attributes:
+      label: What would you like to report?
+      options:
+        - Request support
+        - Confirm compatibility
+        - Report a missing or incorrect reading
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Manufacturer, model and hardware revision
+      description: Use the public model name. Include battery type for controllers.
+      placeholder: Keychron B1 Pro (B1P-K8-RU)
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Connection tested
+      options:
+        - Bluetooth LE
+        - Bluetooth Classic
+        - Bluetooth (type unknown)
+        - BLE advertisements
+        - HID-Relay
+        - Wireless USB receiver
+        - USB cable
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: OS, BatteryMonitor version, package and test date
+      description: Include the receiver model and firmware version if known.
+      placeholder: Windows 11, BatteryMonitor 0.4.0-rc.2 portable, 2026-12-29
+    validations:
+      required: true
+  - type: input
+    id: product
+    attributes:
+      label: Public vendor and product IDs (optional)
+      description: Include only the ID source and VID/PID if known. No instance IDs or device paths.
+      placeholder: "SIG:3434:0711"
+  - type: textarea
+    id: readings
+    attributes:
+      label: Expected and observed readings
+      description: What does another app or OS show? What does BatteryMonitor show for each battery and charging indicator? Mention unknowns.
+    validations:
+      required: true
+  - type: textarea
+    id: reconnect
+    attributes:
+      label: Steps and reconnect behavior
+      description: Describe how to reproduce the result. Include what changed after reconnect or wake, or say if untested.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: Optional BatteryMonitor diagnostic report
+      description: Review the single-device preview in Settings → Devices → Device diagnostics. Paste only the text from Copy report.
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I checked that this issue contains no personal identifiers or raw logs.
+          required: true

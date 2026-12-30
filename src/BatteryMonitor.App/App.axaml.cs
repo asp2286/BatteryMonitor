@@ -211,7 +211,8 @@ public partial class App : Application
         _window!.Hide();
         if (_settings == null)
         {
-            _settings = new SettingsWindow(_preferences, () => _catalog.Snapshot(DateTimeOffset.Now));
+            _settings = new SettingsWindow(_preferences, () => _catalog.Snapshot(DateTimeOffset.Now),
+                () => _catalog.Snapshot(DateTimeOffset.Now, forDiagnostics: true));
             _settings.Closed += (_, _) => _settings = null;
             _settings.Show();
         }
